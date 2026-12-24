@@ -243,8 +243,10 @@ Keep machine paths and tokens out of these files. Pull requests never deploy.
   `causes/hutter/tasks/hutter-weights-1.json`; its GPL-3.0 baseline lives in
   <https://github.com/taiwancapex/nullcline-hutter>, checked out next to this repository.
 - Live since 2026-12-22 at <https://nullcline.taiwancapex.com>; deploy with `npx wrangler@4 deploy` from
-  `worker/` of a clean worktree (see `worker/DEPLOY.md`). Not done: the cache rule for `nullcline-live`, and a real
-  submission from sign-in to credit.
+  `worker/` of a clean worktree (see `worker/DEPLOY.md`). `nullcline-live` is cached
+  at the edge (measured 2026-12-24: 30 s as written by the Desk, then revalidated; browsers get `max-age` of four hours and a query string makes a new copy).
+  Hutter has real entries from sign-in to credit (three accounts on 2026-12-24); `/sim` has submissions from one account only,
+  so no task is verified yet.
 - CI runs every suite on Linux, Windows and Intel macOS, with `test_hutter_desk.py` split by class in `test.yml` (a new class
   must be added to a group there; a test checks). A commit that passed as a pull request is not tested again on
   `main`. The tests use the wrangler version pinned in `.github/actions/wrangler/action.yml`, deploys the
