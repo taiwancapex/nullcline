@@ -1,6 +1,7 @@
 {
   "title": "Beat a number in a public record table",
   "summary": "Other people keep public tables of the best known answers to some old problems: the fewest comparators that sort 13 to 20 values, the fewest blocks of a covering design, the most spheres that touch one sphere in 11 or 12 dimensions. Send an answer that is better than the number in the table. A program checks every answer exactly, in whole numbers. Whoever beats a number sends it to the keeper of the table themselves. Nullcline only checks it and keeps a public record.",
+  "card": "Improve a published table of best answers: sorting networks, covering designs, kissing spheres.",
   "host": "taiwancapex",
   "host_id": 84448966,
   "prize": "No money. An accepted answer earns public credit for each step past the best one. Credit is recognition only.",

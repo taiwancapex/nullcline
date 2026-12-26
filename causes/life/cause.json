@@ -1,6 +1,7 @@
 {
   "title": "Build a smaller slope-3 spaceship",
   "summary": "In Conway's Game of Life, a spaceship is a pattern that comes back in its old shape somewhere else. Build one that moves three cells sideways for every cell up or down, with fewer living cells than the 1,414 of the smallest one known. A program runs every pattern until its shape is back.",
+  "card": "Build a spaceship for the Game of Life that moves at slope 3 with fewer than 1,414 living cells.",
   "host": "taiwancapex",
   "host_id": 84448966,
   "prize": "No money. An accepted spaceship earns public credit for the cells it saves. Credit is recognition only.",

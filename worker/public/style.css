@@ -697,6 +697,9 @@ pre { overflow-x: auto; margin: 0 0 1rem; padding: 1rem; background: var(--sheet
   .activity ol li > span { grid-area: 2 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* one line, so every row is as high */
   .activity ol li > time { grid-area: 1 / 2; text-align: right; }
   .cards, .explorer, .glossary { grid-template-columns: minmax(0, 1fr); }
+  .card .status { flex-wrap: nowrap; } /* a long name of a host wraps beside the badge, not under it */
+  .card .status .badge { flex: none; }
+  .card:has([data-to-beat]) h2 + p, .brief .card:has([data-to-beat]) h2 + p { -webkit-line-clamp: 5; }
   .glossary dd { margin-bottom: .4rem; }
   .band { flex-direction: column; align-items: start; }
   .maps { gap: 1.25rem .75rem; }

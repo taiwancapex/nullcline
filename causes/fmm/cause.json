@@ -1,6 +1,7 @@
 {
   "title": "Multiply small matrices in fewer steps",
   "summary": "Find a scheme that multiplies two small matrices with fewer multiplications than the best one in the public catalogue, or with fewer additions at the same number of multiplications. Strassen's scheme from 1969 needs 7 multiplications for 2x2 matrices instead of 8. A program checks every scheme exactly, coefficient by coefficient.",
+  "card": "Multiply two small matrices with fewer multiplications, or fewer additions, than the best scheme in the catalogue.",
   "host": "taiwancapex",
   "host_id": 84448966,
   "prize": "No money. Accepted schemes earn public credit for the multiplications and additions they save. Credit is recognition only.",

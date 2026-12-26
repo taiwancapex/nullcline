@@ -1,6 +1,7 @@
 {
   "title": "Shrink a layer of Qwen3 within an error bound",
   "summary": "Store one weight matrix of the open model Qwen3-0.6B in as few bytes as possible, as long as the layer's output changes by no more than plain 4-bit rounding changes it. The error is measured on two sets of real inputs that the model computed from public books.",
+  "card": "Store one weight matrix of Qwen3-0.6B in as few bytes as possible, with no more error than 4-bit rounding.",
   "host": "taiwancapex",
   "prize": "No money. Accepted entries earn public credit for the bytes they save.",
   "license": "MIT"

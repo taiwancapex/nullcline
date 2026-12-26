@@ -1,6 +1,7 @@
 {
   "title": "Pack 10 million letters of human DNA",
   "summary": "Restore 10,000,000 bases of human chromosome 21 exactly, from as few bytes as possible. The sequence is a stretch of the public reference genome GRCh38, not the DNA of a patient. Two bits per base are easy; every byte below that has to come from structure in the sequence.",
+  "card": "Restore 10 million bases of human chromosome 21 exactly, from as few bytes as possible.",
   "host": "taiwancapex",
   "prize": "No money. Accepted entries earn public credit for the bytes they save.",
   "license": "MIT"

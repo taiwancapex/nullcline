@@ -1,6 +1,7 @@
 {
   "title": "Plan shorter service rounds",
   "summary": "Factories in Taiwan, a handful of service bases, and at most 12 stops a round. Choose the bases and plan the rounds so that every site is visited once and the total distance is as short as possible, for 4,584 sites or for the 851 of the electronics industry. A program adds up every plan in whole metres.",
+  "card": "Choose service bases in Taiwan and plan the shortest rounds, with at most 12 stops each.",
   "host": "taiwancapex",
   "host_id": 84448966,
   "prize": "No money. An accepted plan earns public credit for the metres it saves. Credit is recognition only.",

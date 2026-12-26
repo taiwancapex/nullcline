@@ -38,7 +38,7 @@ bundle task with a `max_error` does not restore its file exactly; [quantize/READ
 says how its error is measured, and for now only that cause has such tasks. A bundle task with a
 `max_difference` restores 16-bit numbers, each within that distance of a reference; [probe/README.md](probe/README.md)
 has the rule, and for now only that cause has such tasks. All
-tasks of a cause are of one kind. `"field"` is optional and says which chip of the front page shows the cause: `compression` (the default), `mathematics`, `planning` or `simulation`. `starts_at` and `ends_at` are optional and apply to the time of upload. The folder name is
+tasks of a cause are of one kind. `"field"` is optional and says which chip of the front page shows the cause: `compression` (the default), `mathematics`, `planning` or `simulation`. `"card"` is optional: a text of at most 120 characters for the card on the front page, which cuts a longer `summary` off after two or three lines (five on a phone). `starts_at` and `ends_at` are optional and apply to the time of upload. The folder name is
 the slug. A task file has the format described in [hutter/README.md](hutter/README.md),
 and its id must be new across all causes. Publish the target file, or a script that
 rebuilds it, in your folder.

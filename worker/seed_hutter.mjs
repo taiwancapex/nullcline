@@ -59,8 +59,12 @@ function readCause(slug, file) {
   if (!["bundle", "scheme", "life", "rounds", "bestknown"].includes(cause.kind ?? "bundle")) fail('kind must be "bundle", "scheme", "life", "rounds" or "bestknown"');
   if (cause.host_id !== undefined && !(Number.isSafeInteger(cause.host_id) && cause.host_id > 0)) fail("host_id must be a GitHub id");
   if (!Object.hasOwn(AREAS, cause.field ?? "compression")) fail(`field must be one of ${Object.keys(AREAS).join(", ")}`);
-  const known = [...Object.keys(FIELDS), "host_id", "kind", "field", "starts_at", "ends_at"];
+  const known = [...Object.keys(FIELDS), "host_id", "kind", "field", "card", "starts_at", "ends_at"];
   if (Object.keys(cause).some((k) => !known.includes(k))) fail("unknown field");
+  // A short text for the card on the front page, which shows two lines; without it the card cuts the summary off.
+  if (cause.card !== undefined && (typeof cause.card !== "string" || !cause.card.trim() || cause.card.length > 120 || /[\p{Cc}\p{Cf}\u2028\u2029]/u.test(cause.card))) {
+    fail("card must be one line of at most 120 characters");
+  }
   return { ...cause, field: cause.field ?? "compression", slug, starts: time("starts_at"), ends: time("ends_at") };
 }
 
@@ -1151,7 +1155,7 @@ const card = (c, pairs = Object.values(c.labels)) => `
           <p class="soft">${AREAS[c.field]} · Hosted by <a href="https://github.com/${escape(c.host)}" rel="nofollow noopener">@${escape(c.host)}</a></p>
         </div>
         <h2><a href="/${c.slug}">${escape(c.title)}</a></h2>
-        <p>${escape(c.summary)}</p>
+        <p>${escape(c.card ?? c.summary)}</p>
         <dl class="facts">
           <div><dt>Open to beat</dt><dd data-to-beat="${c.slug}">–</dd></div>
           <div><dt>A win means</dt><dd>${tally(MEANS, pairs, 0)}</dd></div>

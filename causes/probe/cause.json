@@ -1,6 +1,7 @@
 {
   "title": "Pack half a second from a brain probe",
   "summary": "Store half a second of a 384-channel recording from a mouse brain in as few bytes as possible: once exactly, and once with every number allowed to be off by 2 steps, about 4.7 microvolts. A probe in the brain produces far more data than its link can carry, so every byte counts there.",
+  "card": "Store half a second of a 384-channel recording from a mouse brain in as few bytes as possible.",
   "host": "taiwancapex",
   "prize": "No money. Accepted entries earn public credit for the bytes they save.",
   "license": "MIT"
