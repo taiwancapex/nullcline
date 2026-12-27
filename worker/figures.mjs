@@ -20,9 +20,9 @@ function sum(letter, row) {
 const square = (row) => `<span class="grid2">${row.map((c) => (
   c ? `<i class="${c > 0 ? "plus" : "minus"}">${c > 0 ? "+" : "\u2212"}</i>` : "<i></i>")).join("")}</span>`;
 const products = (list, label) => `
-      <ol class="products" role="img" aria-label="${label}">
+      <div role="img" aria-label="${label}"><ol class="products" role="presentation">
 ${list.map(([a, b]) => `        <li>${square(a)}<b>\u00d7</b>${square(b)}</li>`).join("\n")}
-      </ol>`;
+      </ol></div>`;
 const written = (list) => list.map(([a, b], i) => {
   const [x, y] = [sum("A", a), sum("B", b)].map((s) => (s.includes(" ") ? `(${s})` : s));
   return `M${i + 1} = ${x} \u00d7 ${y}`;
