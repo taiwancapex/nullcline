@@ -188,7 +188,8 @@ function showRates(rates) {
     ...(rest ? [el("li", { textContent: `${some.length ? `${bytes(rest)} other ${rest === 1 ? "task" : "tasks"}` : rest === 1 ? "The main task" : `All ${bytes(rest)} main tasks`}: no checked entries yet.` })] : []));
 }
 
-const FEW = 6; // cards before "Show all", as in style.css
+const PHONE = matchMedia("(max-width: 44rem)");
+const few = () => (PHONE.matches ? 3 : 6); // cards before "Show all", as in style.css
 function lessonList() {
   const list = document.getElementById("lesson-list"), filters = document.getElementById("lesson-filters"), all = document.getElementById("lesson-all");
   // What the page itself holds: checked by the project, with a day instead of a time.
@@ -215,10 +216,12 @@ function lessonList() {
       ...[...Object.keys(OUTCOMES), ...counts.keys()].filter((k, i, a) => counts.has(k) && a.indexOf(k) === i)
         .map((k) => button(k, OUTCOMES[k]?.[0] ?? k, counts.get(k)))] : []));
     list.classList.toggle("all", wide || Boolean(kind)); // a filter shows all of its cards
-    all.hidden = Boolean(kind) || cards.length <= FEW;
+    all.hidden = Boolean(kind) || cards.length <= few();
+    list.classList.toggle("few", PHONE.matches);
     all.setAttribute("aria-expanded", String(wide));
     all.textContent = wide ? "Show fewer" : `Show all ${bytes(cards.length)}${cards.every((li) => li.matches(".report")) ? " reports" : ""}`;
   };
+  PHONE.addEventListener("change", () => draw());
   const showAll = () => { wide = true; draw(); };
   all.addEventListener("click", () => {
     if (wide) {

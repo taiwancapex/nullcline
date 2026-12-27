@@ -28,4 +28,29 @@ export function showRivals(table, tasks) {
     row.cells[3].textContent = kind === "rounds" ? km(best[0]) : best[1] === null || theirs[1] === null ? bytes(best[0]) : `${bytes(best[0])} / ${bytes(best[1])}`;
     row.cells[4].textContent = standing(kind, best, theirs, row.dataset.how);
   }
+  shorten(table);
+}
+
+// On a phone every row is a block of its own, so the first four are in view and a button shows the rest.
+const FEW = 4; // as in style.css, which also hides the button on wider screens
+function shorten(table) {
+  const n = table.tBodies[0].rows.length;
+  if (n <= FEW + 1 || table.dataset.short) return;
+  table.dataset.short = "yes";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "outline rivals-more";
+  button.setAttribute("aria-controls", table.id);
+  const draw = (short) => {
+    table.classList.toggle("short", short);
+    button.setAttribute("aria-expanded", String(!short));
+    button.textContent = short ? `Show all ${n} numbers` : "Show fewer";
+  };
+  button.addEventListener("click", () => {
+    const short = !table.classList.contains("short");
+    draw(short);
+    if (short) button.scrollIntoView({ block: "center" });
+  });
+  draw(true);
+  table.parentElement.after(button);
 }

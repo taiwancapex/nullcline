@@ -168,6 +168,18 @@ export function tabs(list, choose) {
   return (value) => select(all.find((t) => t.dataset.value === value) ?? all[0]);
 }
 
+// A box that is wider than its place scrolls sideways, and then the keyboard has to reach it too.
+const reach = new ResizeObserver((all) => {
+  for (const box of new Set(all.map(({ target }) => target.closest(".scroll") ?? target))) {
+    if (box.scrollWidth > box.clientWidth + 1) box.tabIndex = 0;
+    else box.removeAttribute("tabindex");
+  }
+});
+for (const box of document.querySelectorAll(".scroll")) {
+  reach.observe(box);
+  if (box.firstElementChild) reach.observe(box.firstElementChild); // a table that grows while it loads
+}
+
 // Makes `button` copy the text of `code` and say so in `note`. Returns what puts both back.
 export function copies(button, code, note, done) {
   let timer;
@@ -236,6 +248,8 @@ export function agentCard(box, commands) {
     // The text of the link is the address itself, so the whole line can still be copied.
     code.replaceChildren(before, ...(after === undefined ? [] : [el("a", { href: new URL(guide).pathname, textContent: guide }), after]));
     reset();
+    reach.unobserve(code); // measure again: the text changed, the box did not
+    reach.observe(code);
   };
   box.replaceChildren(list, panel, note);
   tabs(list, (name, tab) => {

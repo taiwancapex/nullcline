@@ -330,7 +330,7 @@ button.outline { box-shadow: inset 0 0 0 1px var(--ink); }
 .rates th[scope=row] { font-weight: 400; }
 /* The first cards only, until somebody asks for all of them. Without scripts all are there. */
 @media (scripting: enabled) {
-  .lessons:not(.all) > li:nth-child(n+7) { display: none; }
+  .lessons:not(.all) > li:nth-child(n+7), .lessons.few:not(.all) > li:nth-child(n+4) { display: none; } /* few: on a phone, set by lab.js */
 }
 @media (max-width: 62rem) {
   .track-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -464,6 +464,8 @@ button.outline { box-shadow: inset 0 0 0 1px var(--ink); }
   main:not(:has(.sift :checked:not([value=all]))) .card:last-child:nth-child(odd) > h2 + p { margin: 0; }
   main:not(:has(.sift :checked:not([value=all]))) .card:last-child:nth-child(odd) > .facts { grid-column: 1 / -1; margin: 1rem 0 0; }
   main:not(:has(.sift :checked:not([value=all]))) .card:last-child:nth-child(odd) > .button { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin: 0; }
+  main:not(:has(.sift :checked:not([value=all]))) .card:last-child:nth-child(odd) > .shot { grid-column: 1 / -1; aspect-ratio: 7; }
+  main:not(:has(.sift :checked:not([value=all]))) .card:last-child:nth-child(odd) > .shot ~ .button { grid-row: 2 / span 3; }
 }
 .badge { align-self: start; margin: 0 0 .75rem; padding: 0 .6rem; border: 1px solid var(--line); border-radius: 4px; font-size: .95rem; font-weight: 600; }
 .status { display: flex; flex-wrap: wrap; gap: 0 .75rem; margin: 0 0 .75rem; }
@@ -560,7 +562,12 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 
 /* Task and lists */
 .split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 3rem; }
-.scroll { overflow-x: auto; }
+/* A shadow at the edge where more columns wait. The first two layers move with the table and cover it at either end. */
+.scroll { overflow-x: auto; background:
+  linear-gradient(to right, var(--page) 40%, transparent) left / 2rem 100% no-repeat local,
+  linear-gradient(to left, var(--page) 40%, transparent) right / 2rem 100% no-repeat local,
+  linear-gradient(to right, color-mix(in srgb, var(--ink) 22%, transparent), transparent) left / .75rem 100% no-repeat scroll,
+  linear-gradient(to left, color-mix(in srgb, var(--ink) 22%, transparent), transparent) right / .75rem 100% no-repeat scroll; }
 table { border-collapse: collapse; width: 100%; }
 th { text-align: left; font-weight: 600; }
 th, td { padding: .45rem 1rem .45rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -572,7 +579,8 @@ table ~ p, .scroll ~ p, button + p { margin-top: 1rem; }
 .spec summary { padding: 0; }
 .spec summary span { display: block; padding-left: 1rem; }
 .spec p { margin: .5rem 0 .25rem; padding-left: 1rem; }
-#entry-table td:first-child { white-space: nowrap; }
+#entry-table td:first-child, #tasks td:first-child { white-space: nowrap; } /* an id is one word */
+.rivals-more { display: none; margin-top: 1rem; }
 #entry-table td:nth-child(2) { overflow-wrap: anywhere; }
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
 .num:last-child { padding-right: 0; }
@@ -711,6 +719,7 @@ pre { overflow-x: auto; margin: 0 0 1rem; padding: 1rem; background: var(--sheet
   #board :is(th, td):not(:last-child) { padding-right: .5rem; }
   .steps { grid-template-columns: 1fr; gap: .75rem; }
   .moves .next { grid-template-columns: minmax(0, 1fr) auto; min-height: 7.9rem; align-content: start; }
+  .moves .next[data-text] { min-height: 0; } /* the room was for the text, which is there now */
   .moves .next span { grid-row: 2; grid-column: 1 / -1; }
   #tracks { min-height: 45.75rem; }
   .agent, .agent.with-commands { min-height: 19.25rem; }
@@ -734,6 +743,7 @@ pre { overflow-x: auto; margin: 0 0 1rem; padding: 1rem; background: var(--sheet
   #warmup-table td:nth-child(5)::before { content: "Held by "; }
   #warmup-table .skeleton td, #warmup-table td:has([open]) { grid-column: 1 / -1; }
   /* Numbers from outside, one above the other: side by side, "Who" was one word wide and the rest off the screen */
+  #tasks :is(th, td) { white-space: nowrap; } /* one line for each task: the columns at the right are reached by scrolling */
   #rivals-table, #rivals-table tbody { display: block; }
   #rivals-table thead { display: none; }
   #rivals-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: .15rem 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
@@ -743,6 +753,8 @@ pre { overflow-x: auto; margin: 0 0 1rem; padding: 1rem; background: var(--sheet
   #rivals-table td:is(:nth-child(3), :nth-child(4))::before { display: block; color: var(--soft); }
   #rivals-table td:nth-child(3)::before { content: "Their number"; }
   #rivals-table td:nth-child(4)::before { content: "Best here"; }
+  #rivals-table.short tr:nth-child(n+5) { display: none; } /* rivals.js, which also writes the button */
+  .rivals-more { display: inline-flex; }
   #entry-table thead { display: none; }
   #entry-table tr { display: grid; grid-template-columns: 1fr auto; padding: .6rem 0; border-bottom: 1px solid var(--line); }
   #entry-table td { border: 0; padding: 0; }

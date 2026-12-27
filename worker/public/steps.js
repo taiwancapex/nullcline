@@ -30,7 +30,7 @@ function figure(kind, task, own, width) {
   const x = (t) => left + ((t - from) / (t1 - from)) * (W - left - right);
   const y = (v) => top + ((start - v) / span) * (H - top - bottom);
   const steps = `${own.length} ${own.length === 1 ? "step" : "steps"}`;
-  const chart = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+  const chart = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "group",
     "aria-label": `${task.id}: from ${say(start)} to ${say(of(last))} in ${steps}` });
   chart.append(
     svg("line", { class: "grid", x1: left, x2: W - right, y1: y(start), y2: y(start) }),
