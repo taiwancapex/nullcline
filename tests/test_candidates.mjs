@@ -170,6 +170,10 @@ test("the page and the guide state the numbers that the checks compare with", ()
   assert.ok(html.includes(`order ${BEST.hadamard.order}`) && html.includes(n(BEST.hadamard.order * (BEST.hadamard.order - 1) / 2)));
   assert.ok(guide.includes(n(BEST.hadamard.order)) && guide.includes(n(BEST.hadamard.start)));
   for (const [text, euro] of [[html, "&euro;"], [guide, "EUR "]]) for (const sum of [BEST.magic.euros, BEST.krenn.euros]) assert.ok(text.includes(euro + n(sum)), euro + sum);
+  // The problems with prizes stand apart, on the page and on the front page
+  const part = (text, from, to) => text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from))), front = part(read("worker/public/index.html"), 'id="prizes"', "Public records");
+  assert.deepEqual([...part(html, 'id="prizes"', "</section>").matchAll(/specimen" id="(\w+)"/g)].map((m) => m[1]), ["magic", "krenn"]);
+  for (const wanted of ["/hutter", "/candidates#magic", "/candidates#krenn", `&euro;${n(BEST.magic.euros)}`, `&euro;${n(BEST.krenn.euros)}`]) assert.ok(front.includes(wanted), wanted);
   const flat = guide.replace(/\s+/g, " ");
   for (const [wires, [size]] of Object.entries(BEST.sorting)) assert.match(flat, new RegExp(`${size} for ${wires}\\b`));
 });

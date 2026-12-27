@@ -4,8 +4,8 @@
 // Each picture is a list of [class, path]; style.css colours the classes. A round line cap turns "Mx yh0" into a dot.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { STRASSEN } from "./figures.mjs";
-import { primes } from "./public/candidates/check.js";
-import { HUNDRED, THIRTEEN } from "./public/candidates/examples.js";
+import { BREMNER, primes } from "./public/candidates/check.js";
+import { HUNDRED, K4, THIRTEEN } from "./public/candidates/examples.js";
 import { COPPERHEAD, parseRle, place, step } from "./public/life/engine.js";
 import { measure, parseSites } from "./public/rounds/engine.js";
 import { World, sha256 } from "./public/world/engine.js";
@@ -173,6 +173,19 @@ const DRAW = {
       return line([[0, y1 - m * x1], [W, y1 + m * (W - x1)]]);
     });
     return ["The first 100 primes on 15 straight lines, the fewest possible", ["soft", through.join("")], ["dots small", p.map((_, i) => dot(...at(i + 1))).join("")]];
+  },
+  magic() {
+    const s = BREMNER, all = [...s, ...s[0].map((_, j) => s.map((row) => row[j])), s.map((row, i) => row[i]), s.map((row, i) => row[2 - i])];
+    const long = 440 / all[0].reduce((a, b) => a + b), parts = [[], [], []];
+    all.forEach((row, k) => row.reduce((x, v, i) => { parts[i].push(`M${r(20 + x * long)} ${13 + k * 10}H${r(20 + (x + v) * long)}`); return x + v; }, 0));
+    return ["The eight lines of Andrew Bremner's magic square, each as a bar of its three numbers: all eight bars have the same length",
+      ["bars", parts[0].join("") + parts[2].join("")], ["ink bars", parts[1].join("")]];
+  },
+  krenn() {
+    const at = (c, v) => [90 + c * 150 + (v % 3 ? 30 : -30), v < 2 ? 18 : 78], edge = (c, [u, v]) => line([at(c, u), at(c, v)]), three = [0, 1, 2];
+    return ["Four vertices joined by six edges, drawn three times: each time one colour's pair of edges, which touches every vertex once, stands out",
+      ["faint", three.map((c) => K4.filter((e) => e[2] !== c).map((e) => edge(c, e)).join("")).join("")], ["bars", three.map((c) => K4.filter((e) => e[2] === c).map((e) => edge(c, e)).join("")).join("")],
+      ["ink", three.map((c) => three.concat(3).map((v) => dot(...at(c, v))).join("")).join("")]];
   },
 };
 

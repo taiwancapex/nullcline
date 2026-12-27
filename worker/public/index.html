@@ -125,17 +125,17 @@ python cli/nullcline_worker.py --desk https://nullcline.taiwancapex.com --max-ta
     <fieldset class="sift">
       <legend>Causes by field</legend>
       <!-- causes:fields -->
-      <label><input type="radio" name="field" value="all" checked>All <span>14</span></label>
+      <label><input type="radio" name="field" value="all" checked>All <span>16</span></label>
       <label><input type="radio" name="field" value="compression">Compression <span>5</span></label>
-      <label><input type="radio" name="field" value="mathematics">Mathematics <span>4</span></label>
+      <label><input type="radio" name="field" value="mathematics">Mathematics <span>6</span></label>
       <label><input type="radio" name="field" value="planning">Planning <span>1</span></label>
       <label><input type="radio" name="field" value="simulation">Simulation <span>4</span></label>
       <!-- /causes:fields -->
     </fieldset>
-    <div class="shelf">
+    <div class="shelf" id="prizes">
     <div class="group">
-      <h2>Public records</h2>
-      <p>A win here beats a published result, or is a step towards one. Each task says which.</p>
+      <h2>Problems with prize money</h2>
+      <p>Other people offer these prizes. They alone decide who wins, and they pay. Nullcline checks answers, holds no money and cannot promise any. An answer accepted here is not yet a claim there.</p>
     </div>
     <div class="cards">
       <article class="card" data-field="compression">
@@ -150,6 +150,7 @@ python cli/nullcline_worker.py --desk https://nullcline.taiwancapex.com --max-ta
         <p>Shrink a 1 GB extract of Wikipedia below 90 MB without losing a byte. The first task repacks the weights of the leading entry's language model.</p>
         <p class="soft gap" id="hutter-gap">Goal: 90 MB</p>
         <dl class="facts">
+          <div><dt>Prize</dt><dd>From a fund of &euro;500,000, at least &euro;5,000 each</dd></div>
           <div><dt>Best model file</dt><dd id="hutter-best">–</dd></div>
           <div><dt>Saved in the prize total</dt><dd id="hutter-saved">–</dd></div>
           <div><dt>Unsolved warm-ups</dt><dd id="hutter-unsolved">–</dd></div>
@@ -158,6 +159,46 @@ python cli/nullcline_worker.py --desk https://nullcline.taiwancapex.com --max-ta
         </dl>
         <a class="button" href="/hutter#join">Start solving</a>
       </article>
+      <article class="card" data-field="mathematics">
+        <!-- picture:magic -->
+        <svg class="shot" viewBox="0 0 480 96" role="img" aria-label="The eight lines of Andrew Bremner's magic square, each as a bar of its three numbers: all eight bars have the same length"><path class="bars" d="M20 13H133M20 23H312.9M20 33H54.1M20 43H133M20 53H87.8M20 63H279.2M20 73H133M20 83H279.2M200.8 13H460M459.6 23H460M279.6 33H460M425.9 43H460M234.5 53H460M279.6 63H460M279.6 73H460M425.9 83H460"/><path class="ink bars" d="M133 13H200.8M312.9 23H459.6M54.1 33H279.6M133 43H425.9M87.8 53H234.5M279.2 63H279.6M133 73H279.6M279.2 83H425.9"/></svg>
+        <!-- /picture -->
+        <div class="status">
+          <p class="badge">No entries here yet</p>
+          <p class="soft">Mathematics</p>
+        </div>
+        <h2><a href="/candidates#magic">Magic squares for Boyer's prizes</a></h2>
+        <p>Fill a small square with distinct whole numbers so that every line has the same sum, and make them do more: be squares, be cubes, or share a product too. Seven of twelve puzzles are still unsolved.</p>
+        <dl class="facts">
+          <div><dt>Prize</dt><dd>&euro;6,000 in seven parts of &euro;500 or &euro;1,000</dd></div>
+          <div><dt>Paid by</dt><dd>Christian Boyer</dd></div>
+        </dl>
+        <a class="button quiet" href="/candidates#magic" aria-label="See the problem: Magic squares for Boyer's prizes">See the problem</a>
+      </article>
+      <article class="card" data-field="mathematics">
+        <!-- picture:krenn -->
+        <svg class="shot" viewBox="0 0 480 96" role="img" aria-label="Four vertices joined by six edges, drawn three times: each time one colour's pair of edges, which touches every vertex once, stands out"><path class="faint" d="M60 18L120 78M120 18L60 78M60 18L60 78M120 18L120 78M210 18L270 18M270 78L210 78M210 18L210 78M270 18L270 78M360 18L420 18M420 78L360 78M360 18L420 78M420 18L360 78"/><path class="bars" d="M60 18L120 18M120 78L60 78M210 18L270 78M270 18L210 78M360 18L360 78M420 18L420 78"/><path class="ink" d="M60 18h0M120 18h0M120 78h0M60 78h0M210 18h0M270 18h0M270 78h0M210 78h0M360 18h0M420 18h0M420 78h0M360 78h0"/></svg>
+        <!-- /picture -->
+        <div class="status">
+          <p class="badge">No entries here yet</p>
+          <p class="soft">Mathematics</p>
+        </div>
+        <h2><a href="/candidates#krenn">Three colours on six vertices</a></h2>
+        <p>Find a coloured, weighted graph in which every mixed colouring cancels out and three single-colour ones do not, or prove that there is none. It comes from quantum experiments.</p>
+        <dl class="facts">
+          <div><dt>Prize</dt><dd>&euro;3,000, once a journal has published the answer</dd></div>
+          <div><dt>Paid by</dt><dd>Mario Krenn and Dominik Leitner</dd></div>
+        </dl>
+        <a class="button quiet" href="/candidates#krenn" aria-label="See the problem: Three colours on six vertices">See the problem</a>
+      </article>
+    </div>
+    </div>
+    <div class="shelf">
+    <div class="group">
+      <h2>Public records</h2>
+      <p>A win here beats a published result, or is a step towards one. Each task says which.</p>
+    </div>
+    <div class="cards">
       <!-- causes:records -->
       <article class="card" data-field="mathematics">
         <svg class="shot" viewBox="0 0 480 96" role="img" aria-label="The smallest known sorting network for 13 values, with 45 comparators, from Bert Dobbelaere's list"><path class="soft" d="M0 9H480M0 15.5H480M0 22H480M0 28.5H480M0 35H480M0 41.5H480M0 48H480M0 54.5H480M0 61H480M0 67.5H480M0 74H480M0 80.5H480M0 87H480"/><path class="line" d="M14 9V87M33.7 15.5V74M53.3 22V67.5M73 28.5V54.5M92.6 41.5V80.5M112.3 48V61M131.9 15.5V48M131.9 54.5V67.5M151.6 22V28.5M151.6 35V80.5M171.2 61V74M190.9 9V35M190.9 54.5V61M190.9 67.5V74M190.9 80.5V87M210.5 15.5V22M210.5 28.5V48M230.2 35V48M230.2 61V80.5M249.8 41.5V67.5M249.8 74V87M269.5 9V41.5M269.5 48V80.5M289.1 28.5V61M289.1 67.5V74M308.8 35V54.5M328.4 9V15.5M328.4 22V41.5M328.4 48V67.5M328.4 74V80.5M348.1 54.5V61M367.7 15.5V28.5M367.7 41.5V48M367.7 67.5V74M387.4 22V35M407 15.5V22M407 28.5V35M407 41.5V54.5M426.7 48V61M446.3 22V28.5M446.3 35V41.5M446.3 48V54.5M446.3 61V67.5M466 28.5V35M466 41.5V48"/><path class="dots small" d="M14 9h0M14 87h0M33.7 15.5h0M33.7 74h0M53.3 22h0M53.3 67.5h0M73 28.5h0M73 54.5h0M92.6 41.5h0M92.6 80.5h0M112.3 48h0M112.3 61h0M131.9 15.5h0M131.9 48h0M131.9 54.5h0M131.9 67.5h0M151.6 22h0M151.6 28.5h0M151.6 35h0M151.6 80.5h0M171.2 61h0M171.2 74h0M190.9 9h0M190.9 35h0M190.9 54.5h0M190.9 61h0M190.9 67.5h0M190.9 74h0M190.9 80.5h0M190.9 87h0M210.5 15.5h0M210.5 22h0M210.5 28.5h0M210.5 48h0M230.2 35h0M230.2 48h0M230.2 61h0M230.2 80.5h0M249.8 41.5h0M249.8 67.5h0M249.8 74h0M249.8 87h0M269.5 9h0M269.5 41.5h0M269.5 48h0M269.5 80.5h0M289.1 28.5h0M289.1 61h0M289.1 67.5h0M289.1 74h0M308.8 35h0M308.8 54.5h0M328.4 9h0M328.4 15.5h0M328.4 22h0M328.4 41.5h0M328.4 48h0M328.4 67.5h0M328.4 74h0M328.4 80.5h0M348.1 54.5h0M348.1 61h0M367.7 15.5h0M367.7 28.5h0M367.7 41.5h0M367.7 48h0M367.7 67.5h0M367.7 74h0M387.4 22h0M387.4 35h0M407 15.5h0M407 22h0M407 28.5h0M407 35h0M407 41.5h0M407 54.5h0M426.7 48h0M426.7 61h0M446.3 22h0M446.3 28.5h0M446.3 35h0M446.3 41.5h0M446.3 48h0M446.3 54.5h0M446.3 61h0M446.3 67.5h0M466 28.5h0M466 35h0M466 41.5h0M466 48h0"/></svg>
@@ -361,9 +402,9 @@ python cli/nullcline_worker.py --desk https://nullcline.taiwancapex.com --max-ta
           <p class="badge">Not open yet</p>
           <p class="soft">Mathematics</p>
         </div>
-        <h2><a href="/candidates">Six problems that may come next</a></h2>
-        <p>A Hadamard matrix of order 3452, primes on few lines, sorting networks, circles in a square, and two with prizes from others: Boyer's magic squares and Krenn's graphs.</p>
-        <a class="button quiet" href="/candidates">See the candidates</a>
+        <h2><a href="/candidates#next">Four problems that may come next</a></h2>
+        <p>A Hadamard matrix of order 3452, primes on few lines, sorting networks and circles in a square.</p>
+        <a class="button quiet" href="/candidates#next">See the candidates</a>
       </article>
     </div>
     </div>
