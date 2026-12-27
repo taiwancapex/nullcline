@@ -63,6 +63,7 @@ Read `README.md` first for what the API and the scoring do.
 | `cli/life_phase.mjs` | Runs one group of a spaceship earlier or later and lists the ships that gives. What it ruled out for the record ship is in `causes/life/notes.json` |
 | `tests/test_life_verify.mjs` | That engine, verifier and tool |
 | `causes/rounds/`, `worker/public/rounds/` | Cause of the kind `rounds`: bases and service rounds for factory sites in Taiwan, scored in metres. `engine.js` is shared by verifier, page and tests; `*.txt` are the sites (open data, see its README), `start.mjs` makes the starting plans |
+| `worker/public/rounds-homework.html`, `worker/public/rounds-homework/`, `causes/rounds/homework.mjs` | Classroom version of `rounds` in Traditional Chinese: seven instances, starting plans and a grader, as a zip. Classes may be using the files, so change them only before a term; `homework.mjs`, then `homework_zip.py`, writes them again |
 | `worker/src/rounds.js` | Scoring and public results of plans, as `life.js` does for spaceships |
 | `tests/test_rounds_verify.mjs` | That engine and verifier |
 | `causes/bestknown/`, `worker/public/bestknown/engine.js` | Cause of the kind `bestknown`: numbers from record tables that other people keep (sorting networks, covering designs, kissing configurations). The engine has one exact check per problem and is shared by verifier, search and tests |

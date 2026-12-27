@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣工廠巡檢路線：作業研究課程作業 | Nullcline</title>
+<meta name="description" content="給作業研究、物流與啟發式演算法課程的免費作業：為 60 到 700 個台灣廠址選基地、排路線。附基準解與批改程式，不用註冊。">
+<link rel="canonical" href="https://nullcline.taiwancapex.com/rounds-homework">
+<link rel="icon" type="image/png" href="/brand/icon-64.png">
+<link rel="apple-touch-icon" href="/brand/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nullcline">
+<meta property="og:title" content="台灣工廠巡檢路線：作業研究課程作業">
+<meta property="og:description" content="給作業研究、物流與啟發式演算法課程的免費作業：為 60 到 700 個台灣廠址選基地、排路線。附基準解與批改程式，不用註冊。">
+<meta property="og:url" content="https://nullcline.taiwancapex.com/rounds-homework">
+<meta property="og:image" content="https://nullcline.taiwancapex.com/brand/og/rounds.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/brand/fonts/inter-v21.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/brand/fonts/space-grotesk-v22.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/rounds-homework/homework.css">
+<header>
+  <a class="brand" href="/" aria-label="Nullcline home"><picture><source srcset="/brand/logo-dark-408.webp" media="(prefers-color-scheme: dark)"><img src="/brand/logo-light-408.webp" alt="Nullcline" width="136" height="36"></picture></a>
+  <nav aria-label="Main">
+    <a href="/#causes" aria-current="true">Causes</a>
+    <a href="/hutter">Hutter<span class="wide"> Prize</span></a>
+    <a href="/fmm">Matrices</a>
+    <a href="/sim"><span class="wide">Phase </span>maps</a>
+    <a href="/trail">Trail</a>
+    <a class="wide" href="https://taiwancapex.com/">TaiwanCapex</a>
+  </nav>
+</header>
+<main>
+  <div class="hw-top">
+    <div>
+      <h1>台灣工廠巡檢路線</h1>
+      <p class="lead">技術員從基地出發，走訪幾間工廠，再回到同一個基地。基地要設在哪裡？哪些工廠排在同一條路線？</p>
+      <p>這是給作業研究、物流管理和啟發式演算法課程的現成作業：7 題，60 到 700 個真實廠址，附基準解和批改程式。</p>
+      <p class="hw-get"><a class="button" href="/rounds-homework/taiwan-service-rounds.zip" download>下載作業包</a> <span class="soft">ZIP，24 KB，免費，不用註冊</span></p>
+    </div>
+    <figure>
+      <!-- map --><svg class="hw-map" viewBox="0 0 600 577" role="img" aria-label="第 4 題基準解的路線圖">
+<path class="way b1" d="M267 246L10 304 34 316 42 326 45 325 48 362 90 396 114 415 86 437 93 445 94 448ZM267 246L167 155 80 216 79 246 100 266 82 307 109 273 111 272 110 263 158 252 192 231ZM267 246L292 177 362 85 336 71 318 10 232 18 204 67 243 70 251 70 265 74 283 124ZM267 246L331 326 321 374 287 402 253 391 276 384 279 383 273 374 256 356 224 346 248 300ZM267 246L260 204 262 197 229 150 232 144 270 187 278 189 293 186 304 194 292 198 287 199ZM267 246L257 247 241 246 237 246 238 236 259 236 265 232 277 243 285 247 277 251 273 248ZM267 246L278 279 271 284 259 287 266 290 263 296 255 288 252 289 249 287 255 280 258 275ZM267 246L273 266 266 271 254 271 254 267 255 265 255 263 251 261 255 260 258 256ZM267 246L267 224 267 220 267 219 265 210 265 205 264 207 267 210 268 218 258 226 262 232ZM267 246L267 246ZM267 246L273 232 278 223 278 217 290 219 291 210 299 223 302 228 300 273 301 278 298 275Z"/>
+<path class="way b2" d="M573 244L360 207 357 196 439 84 425 119 424 119 419 128 437 221 487 219 511 214 527 204ZM573 244L386 240 384 268 393 268 390 276 401 291 408 302 409 305 409 317 395 297 460 292ZM573 244L510 340 511 346 511 344 512 342 529 346 532 340 549 368 556 371 556 372 583 335ZM573 244L580 241 588 235 588 233 578 229 570 224 571 230 560 235 552 243 572 238ZM573 244L562 225 562 220 562 219 566 222 569 221 575 219 574 207 582 206 584 209 583 216ZM573 244L568 307 572 323 573 325 583 262 584 261 588 258 590 246 590 246 590 243 586 241ZM573 244L573 244ZM573 244L576 248 577 254 582 251Z"/>
+<path class="way b3" d="M311 530L189 502 189 461 190 451 153 471 150 493 123 487 120 440 143 404 201 434 202 441ZM311 530L262 527 266 536 298 567 297 557 298 557 299 547 303 538 304 536ZM311 530L311 530ZM311 530L313 532 333 542 345 554 347 557 348 556 405 537 355 437 351 505ZM311 530L365 438 366 425 400 402 407 398 406 400 475 389 440 408 458 442 447 488 435 498Z"/>
+<path class="dot" d="M10 304h0M34 316h0M42 326h0M45 325h0M48 362h0M79 246h0M80 216h0M82 307h0M86 437h0M90 396h0M93 445h0M94 448h0M100 266h0M109 273h0M110 263h0M111 272h0M114 415h0M120 440h0M123 487h0M143 404h0M150 493h0M153 471h0M158 252h0M167 155h0M189 502h0M189 461h0M190 451h0M192 231h0M201 434h0M202 441h0M204 67h0M224 346h0M229 150h0M232 144h0M232 18h0M237 246h0M238 236h0M241 246h0M243 70h0M248 300h0M249 287h0M251 261h0M251 70h0M252 289h0M253 391h0M254 271h0M254 267h0M255 260h0M255 265h0M255 263h0M255 288h0M255 280h0M256 356h0M257 247h0M258 275h0M258 256h0M258 226h0M259 236h0M259 287h0M260 204h0M262 232h0M262 197h0M262 527h0M263 296h0M264 207h0M265 232h0M265 210h0M265 74h0M265 205h0M266 271h0M266 536h0M266 290h0M267 210h0M267 219h0M267 224h0M267 220h0M267 246h0M268 218h0M270 187h0M271 284h0M273 374h0M273 266h0M273 232h0M273 248h0M276 384h0M277 251h0M277 243h0M278 223h0M278 189h0M278 217h0M278 279h0M279 383h0M283 124h0M285 247h0M287 199h0M287 402h0M290 219h0M291 210h0M292 198h0M292 177h0M293 186h0M297 557h0M298 557h0M298 275h0M298 567h0M299 547h0M299 223h0M300 273h0M301 278h0M302 228h0M303 538h0M304 194h0M304 536h0M311 530h0M313 532h0M318 10h0M321 374h0M331 326h0M333 542h0M336 71h0M345 554h0M347 557h0M348 556h0M351 505h0M355 437h0M357 196h0M360 207h0M362 85h0M365 438h0M366 425h0M384 268h0M386 240h0M390 276h0M393 268h0M395 297h0M400 402h0M401 291h0M405 537h0M406 400h0M407 398h0M408 302h0M409 305h0M409 317h0M419 128h0M424 119h0M425 119h0M435 498h0M437 221h0M439 84h0M440 408h0M447 488h0M458 442h0M460 292h0M475 389h0M487 219h0M510 340h0M511 344h0M511 346h0M511 214h0M512 342h0M527 204h0M529 346h0M532 340h0M549 368h0M552 243h0M556 371h0M556 372h0M560 235h0M562 219h0M562 220h0M562 225h0M566 222h0M568 307h0M569 221h0M570 224h0M571 230h0M572 238h0M572 323h0M573 325h0M573 244h0M574 207h0M575 219h0M576 248h0M577 254h0M578 229h0M580 241h0M582 251h0M582 206h0M583 262h0M583 216h0M583 335h0M584 261h0M584 209h0M586 241h0M588 233h0M588 235h0M588 258h0M590 243h0M590 246h0M590 246h0"/>
+<circle class="home b1" cx="267" cy="246" r="9"/>
+<circle class="home b2" cx="573" cy="244" r="9"/>
+<circle class="home b3" cx="311" cy="530" r="9"/>
+</svg><!-- /map -->
+      <figcaption class="soft">第 4 題的基準解：200 個廠址、3 個基地。大圓點是基地，每一圈是一條路線。</figcaption>
+    </figure>
+  </div>
+
+  <section>
+    <h2>給老師</h2>
+    <ul class="hw-list">
+      <li><strong>一次批改全班。</strong>把學生的 CSV 放進同一個資料夾，執行一行指令，就會列出每題長度、錯誤原因和排名。</li>
+      <li><strong>不用裝套件。</strong>只需要 Python 3.9 以上。</li>
+      <li><strong>答案留在你的電腦。</strong>批改程式不連網，我們收不到學生的檔案。</li>
+      <li><strong>可以自由修改。</strong>題目和程式採 MIT 授權，歡迎刪減題目或更改規則。</li>
+    </ul>
+    <pre><code>python grade.py 繳交資料夾</code></pre>
+  </section>
+
+  <section>
+    <h2>規則</h2>
+    <ul class="hw-list">
+      <li>廠址本身就能當基地。至少 1 個，最多不超過該題的基地上限。</li>
+      <li>每個廠址剛好走一次，當基地的廠址也要排進路線。</li>
+      <li>一條路線有站數上限，從基地出發並回到同一個基地。</li>
+      <li>距離是直線距離，四捨五入到公尺。</li>
+      <li>總分是 7 題「你的長度 ÷ 基準長度」的平均乘以 100，越低越好。基準解剛好 100 分。</li>
+    </ul>
+    <div class="scroll"><table class="hw-table">
+      <thead><tr><th scope="col">題號</th><th scope="col" class="num">廠址</th><th scope="col" class="num">基地上限</th><th scope="col" class="num">每條路線站數上限</th><th scope="col" class="num">基準長度（公尺）</th></tr></thead>
+      <tbody><!-- rows --><tr><td>1</td><td class="num">60</td><td class="num">2</td><td class="num">6</td><td class="num">96,615</td></tr>
+        <tr><td>2</td><td class="num">100</td><td class="num">2</td><td class="num">8</td><td class="num">76,822</td></tr>
+        <tr><td>3</td><td class="num">150</td><td class="num">3</td><td class="num">8</td><td class="num">132,820</td></tr>
+        <tr><td>4</td><td class="num">200</td><td class="num">3</td><td class="num">10</td><td class="num">179,031</td></tr>
+        <tr><td>5</td><td class="num">300</td><td class="num">3</td><td class="num">10</td><td class="num">528,975</td></tr>
+        <tr><td>6</td><td class="num">450</td><td class="num">4</td><td class="num">10</td><td class="num">606,106</td></tr>
+        <tr><td>7</td><td class="num">700</td><td class="num">4</td><td class="num">14</td><td class="num">897,946</td></tr><!-- /rows --></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>繳交格式</h2>
+    <p>CSV，每題一列：先寫基地，接著是「|」，然後是各條路線。路線之間用分號，編號之間用空格。這一列只示範格式：</p>
+    <pre><code>id,plan
+1,12 40|5 9 12;40 38 7</code></pre>
+    <p>學生可以用同一支程式先替自己算分：<code>python grade.py 我的答案.csv</code></p>
+  </section>
+
+  <section>
+    <h2>建議分三階段</h2>
+    <ol class="steps">
+      <li><strong>建模</strong><span>寫出數學模型，用求解器解第 1 題，設定時間上限，報告找到的解和最佳性差距。</span></li>
+      <li><strong>啟發式</strong><span>自己寫方法解完 7 題，例如節省法加 2-opt、模擬退火或禁忌搜尋。</span></li>
+      <li><strong>討論</strong><span>移動基地後路線會變多少？真實車隊還需要哪些限制？</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>資料的限制與來源</h2>
+    <p>廠址取自有環保許可且座標可用的工廠，不是台灣所有工廠。直線會穿過山和水，所以結果不是真實的車輛排程。檔案只有座標，沒有名稱、地址或登記編號。各題之間有部分廠址重疊。</p>
+    <p class="soft">來源：環境部資源循環署 2026〈<a href="https://data.gov.tw/dataset/118447">環境保護許可管理系統(暨解除列管)對象基本資料</a>〉、經濟部產業發展署 2026〈<a href="https://data.gov.tw/dataset/6569">登記工廠名錄</a>〉。此開放資料依<a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a>進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。</p>
+  </section>
+
+  <section>
+    <h2>檔案</h2>
+    <p>作業包裡的檔案也可以單獨下載：<a href="/rounds-homework/ASSIGNMENT.md" download>題目說明</a>、<a href="/rounds-homework/instances.csv" download>各題設定</a>、<a href="/rounds-homework/sites.csv" download>廠址座標</a>、<a href="/rounds-homework/sample.csv" download>基準解</a>、<a href="/rounds-homework/grade.py" download>批改程式</a>。</p>
+    <p>想挑戰全台 4,584 個廠址？Nullcline 有<a href="/rounds">公開題目和紀錄</a>（英文，限制不同）。</p>
+    <p>問題或勘誤請寄 <a href="mailto:research@taiwancapex.com">research@taiwancapex.com</a>。</p>
+  </section>
+</main>
+<footer>
+  <p>Nullcline is an independent open-source project hosted by <a href="https://taiwancapex.com/">TaiwanCapex</a>, which also runs <a href="https://hindcast.taiwancapex.com/">Hindcast</a>, a ledger of dated tech predictions, and <a href="https://machcone.taiwancapex.com/">Machcone</a>, a map of the packages that depend on a GitHub account's merged work. It splits <a href="/">open problems</a> into tasks that a computer can check exactly.</p>
+</footer>
+</html>

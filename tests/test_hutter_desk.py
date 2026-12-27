@@ -7,9 +7,11 @@ import glob
 import hashlib
 import html
 import http.client
+import importlib.util
 import json
 import math
 import os
+import random
 import re
 import sqlite3
 import struct
@@ -21,6 +23,7 @@ import unittest
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 import zlib
 from xml.etree import ElementTree
 
@@ -2027,7 +2030,7 @@ class Site(unittest.TestCase):
             if name == "privacy.html":  # no cause, so it has no card and no place in the menu
                 continue
             self.assertEqual(header.count("aria-current="), 1, name)
-            if name in ("how-many-founders.html", "fly-brain.html", "nullcline.html", "hutter-prize-record.html"):  # articles: they have no state of their own and no guide for an agent
+            if name in ("how-many-founders.html", "fly-brain.html", "nullcline.html", "hutter-prize-record.html", "rounds-homework.html"):  # articles: they have no state of their own and no guide for an agent
                 continue
             self.assertIn('<p class="badge" id="state">', html, name)
             # common.js builds the card from this address, so the guide has to exist.
@@ -2035,6 +2038,58 @@ class Site(unittest.TestCase):
             self.assertIsNotNone(guide, name)
             self.assertTrue(os.path.exists(os.path.join(public, guide.group(1))), guide.group(1))
         self.assertEqual(len(set(headers.values())), 1, headers)
+
+    def test_homework_files_agree(self):
+        """/rounds-homework: the archive holds the files next to it, the grader adds up like the engine, and nothing is out of date."""
+        folder = os.path.join(e2e.WORKER, "public", "rounds-homework")
+        causes = os.path.join(e2e.ROOT, "causes", "rounds")
+
+        def read(name):
+            with open(os.path.join(folder, name), "rb") as f:
+                return f.read().replace(b"\r\n", b"\n")
+        with zipfile.ZipFile(os.path.join(folder, "taiwan-service-rounds.zip")) as z:
+            self.assertEqual(len(z.namelist()), 5)
+            for name in z.namelist():
+                self.assertEqual(z.read(name), read(name.split("/")[1]), name)
+        page = os.path.join(e2e.WORKER, "public", "rounds-homework.html")
+        with open(page, encoding="utf-8") as f:
+            html = f.read()
+        kb = round(os.path.getsize(os.path.join(folder, "taiwan-service-rounds.zip")) / 1000)
+        self.assertIn(f"ZIP，{kb} KB", html)
+        for link in re.findall(r'href="/rounds-homework/([^"]+)"', html):
+            self.assertTrue(os.path.exists(os.path.join(folder, link)), link)
+        spec = importlib.util.spec_from_file_location("grade", os.path.join(folder, "grade.py"))
+        grade = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(grade)
+        instances = grade.load()
+        self.assertEqual(grade.grade(os.path.join(folder, "sample.csv"), instances)[1], 100)
+        jobs, own = [], []
+        for key, sites, bases, stops, baseline in instances:
+            self.assertIn(f"{baseline:,}</td></tr>", html)
+            for seed in range(5):
+                r = random.Random(seed)
+                order, rounds = r.sample(range(1, len(sites) + 1), len(sites)), []
+                while order:
+                    k = r.randint(1, stops)
+                    rounds.append(order[:k])
+                    order = order[k:]
+                homes = r.sample(range(1, len(sites) + 1), bases)
+                text = " ".join(map(str, homes)) + "|" + ";".join(" ".join(map(str, x)) for x in rounds)
+                own.append(grade.measure(text, sites, bases, stops))
+                jobs.append([{"bases": homes, "rounds": rounds}, sites, {"bases": bases, "max_stops": stops}])
+        code = ("import { measure } from './worker/public/rounds/engine.js'; let t = ''; for await (const c of process.stdin) t += c;"
+                "console.log(JSON.stringify(JSON.parse(t).map(([p, s, l]) => measure(p, s, l).metres)))")
+        out = subprocess.run(["node", "--input-type=module", "-e", code], input=json.dumps(jobs).encode(), cwd=e2e.ROOT, stdout=subprocess.PIPE, timeout=60)
+        self.assertEqual(json.loads(out.stdout), own)
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = os.path.join(tmp, "a.csv")
+            for text in ("", "id,plan\n", "id,plan\n1\n", "id,plan\n1,1|1 1\n"):
+                with open(bad, "w", encoding="utf-8") as f:
+                    f.write(text)
+                self.assertIsNone(grade.grade(bad, instances)[1])
+        before = {n: read(n) for n in ("instances.csv", "sites.csv", "sample.csv", "../rounds-homework.html")}
+        subprocess.run(["node", os.path.join(causes, "homework.mjs")], check=True, timeout=60)
+        self.assertEqual({n: read(n) for n in before}, before)
 
     def test_a_phone_keeps_the_link_to_all_causes(self):
         """The narrow header has room for four links. A visitor on the page of one cause has no other way to the list."""

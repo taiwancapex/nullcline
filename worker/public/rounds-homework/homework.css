@@ -1,0 +1,22 @@
+/* /rounds-homework, the classroom version of /rounds. The colours come from style.css. */
+.hw-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: 1rem 3rem; align-items: center; margin-top: 2.5rem; }
+.hw-top h1 { margin-top: 0; }
+.hw-top figure { margin: 0; }
+.hw-top figcaption { margin-top: .5rem; font-size: .95rem; }
+.hw-get { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1.5rem; }
+.hw-map { display: block; width: 100%; height: auto; }
+.hw-map path { fill: none; stroke-linejoin: round; }
+.hw-map .way { stroke: var(--strip); stroke-width: 1.6; }
+.hw-map .b2 { stroke: var(--soft); }
+.hw-map .b3 { stroke: var(--goal); }
+.hw-map .dot { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.hw-map .home { fill: var(--strip); stroke: var(--page); stroke-width: 2.5; }
+.hw-map .home.b2 { fill: var(--soft); stroke: var(--page); }
+.hw-map .home.b3 { fill: var(--goal); stroke: var(--page); }
+.hw-list { max-width: 66ch; margin: 0 0 1rem; padding-left: 1.25rem; }
+.hw-list li { margin-bottom: .4rem; }
+.hw-table { max-width: 46rem; }
+@media (max-width: 52rem) {
+  .hw-top { grid-template-columns: minmax(0, 1fr); margin-top: 1.5rem; }
+  .hw-top figure { max-width: 26rem; }
+}
