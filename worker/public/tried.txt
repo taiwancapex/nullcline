@@ -49,7 +49,7 @@ Put each report in a JSON file of its own. Texts are plain, one paragraph each:
     "builds_on": [12]
   }
 
-"stopped" is one of: no gain / partial gain / too slow / limit reached / could not make it work / confirmed / problem found.
+"stopped" is one of: no gain / partial gain / too slow / limit reached / could not make it work / confirmed / problem found / new best.
 The last two are for an audit, with "track": "audit": you repeated somebody's result and it matched,
 or it did not. The page of a cause shows reports by track, and routes without a gain by "stopped".
 "partial gain" means that it saved something, but not enough to send. For hutter you can publish

@@ -108,6 +108,10 @@ npx wrangler@4 d1 execute nullcline --remote --command "ALTER TABLE hutter_entry
 Deploy right after the second one. A Worker from before 2026-12-23 cannot write to the wider table: until the
 deploy, and after a rollback to such a version, uploads that name an agent or a model fail. "Stop or undo" has the remedy for a rollback.
 
+Method reports (2026-12-27) need the table `hutter_entry_methods`: load `schema.sql` before the deploy, or every upload for a
+main task and every record page fails. From that deploy on, an older `cli/hutter_submit.py` without `--method` gets `method_required`
+for main tasks; warm-ups work as before. A rollback leaves the table unused.
+
 Reports on attempts need three new tables, `reports`, `report_uses` and `report_posts`: load `schema.sql` before the deploy, or uploads that
 name a report, record pages and account pages fail. To take down a report, use its number for N; its page follows
 within a minute, and the list on the page of the cause within ten:

@@ -101,6 +101,9 @@ def main(argv=None):
     ap.add_argument("--pattern", help="RLE file of a spaceship, instead of --decoder and --blob")
     ap.add_argument("--plan", help="JSON file of service rounds, instead of --decoder and --blob")
     ap.add_argument("--answer", help="JSON file of an answer to a record table, instead of --decoder and --blob")
+    ap.add_argument("--method", type=int, metavar="REPORT",
+                    help="number of your own report on this task that says how you made the entry; required except "
+                    "for warm-ups. Publish it first with cli/report.py, as tried.txt says")
     ap.add_argument("--idea", type=int, metavar="ISSUE",
                     help="number of the idea you built on; its author gets 25%% of the credit")
     ap.add_argument("--builds-on", metavar="REPORTS", help="numbers of the reports you built on, such as 12,15; "
@@ -136,6 +139,12 @@ def main(argv=None):
     for name in ("agent", "model"):
         if getattr(a, name) and not TOOL.fullmatch(getattr(a, name)):
             ap.error("--%s takes up to 40 letters, digits, spaces and . _ : + / ( ) -" % name)
+    if a.task.startswith("warmup-"):
+        if a.method:
+            ap.error("--method is for main tasks; a warm-up takes none")
+    elif not a.method or a.method < 1:
+        ap.error("--method is required: publish a report that says how you made this entry with cli/report.py "
+                 "(\"stopped\": \"new best\" if you expect one), then pass its number")
     if a.builds_on and not re.fullmatch(r"[1-9]\d{0,9}(,[1-9]\d{0,9}){0,4}", a.builds_on):
         ap.error("--builds-on takes the numbers of at most five reports, with commas between them")
     if a.tokens is not None and not 0 <= a.tokens <= MAX_TOKENS:
@@ -229,7 +238,7 @@ def main(argv=None):
         reply = desk.call("POST", "/desk/hutter/submit", {
             "task": a.task, **({} if single else {"decoder_bytes": len(decoder)}),
             "sha256": hashlib.sha256(bundle).hexdigest(), "source_url": a.source_url or "",
-            **{k: getattr(a, k) for k in ("idea", "builds_on", "agent", "model") if getattr(a, k)},
+            **{k: getattr(a, k) for k in ("method", "idea", "builds_on", "agent", "model") if getattr(a, k)},
             **({} if a.tokens is None else {"tokens": a.tokens})},
             raw=bundle, attempts=1)
     except nc.DeskError as e:

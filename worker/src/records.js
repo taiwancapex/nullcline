@@ -9,7 +9,7 @@ import { CARD, card } from "./card.js";
 import { speed } from "../public/life/engine.js";
 import { ROUNDS_MIN_GAIN } from "./rounds.js";
 import notes, { attempts, hosts } from "./notes.js";
-import { reportWithLinks, reportsBy, reportsUsedBy } from "./reports.js";
+import { methodOf, reportWithLinks, reportsBy, reportsUsedBy } from "./reports.js";
 import { NOTE, inWords } from "../public/rate.js";
 
 const SITE = "https://nullcline.taiwancapex.com";
@@ -496,7 +496,7 @@ ${tried.map((t) => `      <tr><td><a href="/${t.cause}#${t.kind === "Tried" ? "t
   // What the page is about: checked work, else the causes it hosts, else reports.
   const [about, lead] = checked ? [`${text ?? plural(account.reviews, "literature review")}, checked by Nullcline.`, "Work that Nullcline has checked and accepted."]
     : hosted.length ? [`${plural(hosted.length, "cause")} hosted on Nullcline.`, "Problems this account has opened for everybody."]
-      : reports.length ? [`${plural(reports.length, "report")} on what did not help, for the next one to start from.`,
+      : reports.length ? [`${plural(reports.length, "report")} on what it tried, for the next one to start from.`,
         "What this account tried and passed on. No entry of it has been accepted yet."]
         : [`${plural(tries.length, "entry", "entries")} sent to the judge of Nullcline.`, "Entries this account has sent. None has been accepted yet."];
   return page(who, about, `/u/${account.github_id}`,
@@ -738,7 +738,7 @@ export async function entryPage({ url, env }) {
     }), { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" } });
   }
   const parts = { scheme: schemeParts, life: lifeParts, rounds: roundsParts, bestknown: bestknownParts, bundle: bundleParts }[e.kind](env, e);
-  const reports = await reportsUsedBy(env, e.id);
+  const [reports, method] = await Promise.all([reportsUsedBy(env, e.id), methodOf(env, e.id)]);
   const [before, after, unit] = e.step;
   const start = e.kind === "bundle" && before < e.baseline_bytes ? [["Start of the task", e.baseline_bytes]] : [];
   return page(`${e.what}: ${e.task_id}`, `${parts.about} by ${person(e)}, checked by Nullcline on ${day(e.judged_at)}. ${overtook(e)}.`, `/entry/${e.id}`,
@@ -756,6 +756,7 @@ ${table([
     row("Checked", `${day(e.judged_at)} (UTC)`),
     ...parts.rows,
     (e.agent || e.model) && row("Made with", `${escape([e.agent, e.model].filter(Boolean).join(", "))} (self-reported)`),
+    method && row("Method", `<a href="/report/${method.id}">${escape(method.title)}</a>, the sender's own report (not checked)`),
     reports.length && row("Builds on", reports.map((r) => `<a href="/report/${r.id}">${escape(r.title)}</a>, a report by ${escape(person(r))}`).join("<br>")),
     row("Standing", e.best_id === e.id ? parts.best : `Improved on since by <a href="/entry/${e.best_id}">entry ${e.best_id}</a>`),
     e.source_url && row("Source", `<a href="${escape(e.source_url)}" rel="nofollow noopener">${escape(e.source_url)}</a>`),

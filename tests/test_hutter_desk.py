@@ -62,12 +62,35 @@ class HutterBase(e2e.DeskHarness):
         super().setUpClass()
         cls.decoder = make_decoder()
 
+    METHOD = {"title": "How it was made", "approach": "Ran the fixture.", "setup": "The start", "result": "1 entry",
+              "spent": "unknown", "stopped": "new best", "not_tried": "Nothing"}
+
+    def method(self, handle, task):
+        """The number of a method report of `handle` for `task`, published once; None for a warm-up or a task that does not exist."""
+        if task.startswith("warmup-"):
+            return None
+        status, r = self.call("POST", "/desk/report", dict(self.METHOD, task=task), token=e2e.token_for(handle))
+        if status == 201:
+            return r["report_id"]
+        found = re.search(r"/report/(\d+)", r.get("message", "")) if r.get("error") == "duplicate" else None
+        return int(found.group(1)) if found else None
+
+    def with_method(self, handle, task, fields):
+        """Adds the method report that every main task needs, unless the test names its own (method=None leaves it out)."""
+        if "method" not in fields:
+            fields["method"] = self.method(handle, task)
+        return {k: v for k, v in fields.items() if not (k == "method" and v is None)}
+
+    def method_args(self, handle, task):
+        number = self.method(handle, task)
+        return ("--method", str(number)) if number else ()
+
     def upload(self, handle, decoder, blob, sha=None, source=SOURCE, task="fixture-fill", size=None, idea=None, **tools):
         body = decoder + blob
-        query = urllib.parse.urlencode({
+        query = urllib.parse.urlencode(self.with_method(handle, task, {
             "task": task, "decoder_bytes": len(decoder) if size is None else size,
             "sha256": sha or hashlib.sha256(body).hexdigest(), "source_url": source,
-            **({} if idea is None else {"idea": idea}), **tools})
+            **({} if idea is None else {"idea": idea}), **tools}))
         return self.raw("POST", "/desk/hutter/submit?" + query, body, e2e.token_for(handle))
 
     def raw(self, method, path, body=None, token=None):
@@ -339,7 +362,7 @@ class HutterDesk(HutterBase, unittest.TestCase):
         # Entries that were not accepted are listed on the page of their cause, so their account has a page for what it tried.
         status, final, html = self.page("/u/bob")
         self.assertEqual((status, final), (200, "/u/2"))
-        for text in ("<h2>Attempts</h2>", "0 accepted", "None has been accepted yet.", "Only an accepted entry earns credit."):
+        for text in ("<h2>Attempts</h2>", "0 accepted", "has been accepted yet.", "Only an accepted entry earns credit."):
             self.assertIn(text, html)
         self.assertNotIn('<circle class="hit"', html)
         # No entry, no page and no hint that the account exists.
@@ -409,7 +432,7 @@ class HutterDesk(HutterBase, unittest.TestCase):
                 ((400, "bad_source_url"), dict(source="javascript:alert(1)")),
                 ((400, "bad_source_url"), dict(source="https://user:pw@example.com/"))):
             status, r = self.upload("erin", **dict(dict(decoder=d, blob=blob), **kw))
-            self.assertEqual((status, r["error"]), want, kw)
+            self.assertEqual((status, r.get("error")), want, (kw, r))
         self.assertEqual(self.raw("POST", "/desk/hutter/submit", b"x")[0], 401)
         # A decoder has its own limit, whatever the task allows in total.
         for size, want in ((2 ** 20, "no_gain"), (2 ** 20 + 1, "decoder_too_large")):
@@ -472,7 +495,7 @@ class HutterDesk(HutterBase, unittest.TestCase):
 
             def run(blob, task="fixture-fill", source=("--source-url", SOURCE)):
                 r = subprocess.run(
-                    [sys.executable, SUBMIT, "--desk", self.base, "--wait", "0", "--task", task, *source,
+                    [sys.executable, SUBMIT, "--desk", self.base, "--wait", "0", "--task", task, *self.method_args("grace", task), *source,
                      "--decoder", paths["d.wasm"], "--blob", paths[blob]], timeout=100,
                     env=dict(os.environ, NULLCLINE_CREDENTIALS=creds),
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -887,6 +910,21 @@ class ReportDesk(HutterBase, unittest.TestCase):
         r = self.reports()[report_id]
         return r["used_by_entries"], r["used_by_reports"]
 
+    def test_method_is_required(self):
+        """A main task takes no entry without its sender's own report on the same task; the entry's page links it."""
+        blob = b"A" * 100
+        self.assertEqual(self.upload("erin", self.decoder, blob, method=None)[1]["error"], "method_required")
+        other = self.method("zoe", "fixture-fill")
+        self.assertEqual(self.upload("erin", self.decoder, blob, method=other)[1]["error"], "bad_method")
+        self.assertEqual(self.upload("erin", self.decoder, blob, method="x")[1]["error"], "bad_method")
+        self.assertEqual(self.upload("erin", self.decoder, b"A", task="warmup-fixture", method=other)[1]["error"], "bad_method")
+        own = self.method("erin", "fixture-fill")
+        entry = self.accept("erin", self.decoder, blob, method=own)
+        self.judge()
+        self.assertIn('<a href="/report/%d">How it was made</a>' % own, self.page("/entry/%d" % entry)[2])
+        status, r = self.call("POST", "/desk/report/withdraw?id=%d" % own, {}, token=e2e.token_for("erin"))
+        self.assertEqual((status, r["error"]), (409, "method_in_use"))
+
     def test_a_from_report_to_use(self):
         self.addCleanup(e2e.FakeGitHub.dispatches.clear)
         self.assertEqual(self.page("/u/1")[0], 404)
@@ -975,8 +1013,9 @@ class ReportDesk(HutterBase, unittest.TestCase):
         status, r = self.report("mallory", title="Attempt")
         self.assertEqual(status, 201)
         # Most of the day's 100 are written straight to the table: the limit per minute would stop the calls first.
-        self.sql("WITH RECURSIVE c(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM c WHERE i < 97) INSERT INTO report_posts "
-                 "SELECT github_id, created_at FROM reports, c WHERE id = %d;" % r["report_id"])
+        self.sql("WITH RECURSIVE c(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM c WHERE i < 98 - (SELECT COUNT(*) FROM report_posts p JOIN reports x ON x.github_id = p.github_id "
+                 "WHERE x.id = %d)) INSERT INTO report_posts SELECT github_id, created_at FROM reports, c WHERE id = %d;"
+                 % (r["report_id"], r["report_id"]))  # 98 with the method reports of earlier uploads
         for i in range(2):
             status, r = self.report("mallory", title="Attempt %d" % i)
             self.assertEqual(status, 201)
@@ -1128,7 +1167,7 @@ class SchemeDesk(HutterBase, unittest.TestCase):
         cls.schemes = {k: json.dumps(v).encode() for k, v in json.loads(out).items()}
 
     def upload_scheme(self, handle, body, task="scheme-222", **extra):
-        query = urllib.parse.urlencode(dict({"task": task, "sha256": hashlib.sha256(body).hexdigest()}, **extra))
+        query = urllib.parse.urlencode(self.with_method(handle, task, dict({"task": task, "sha256": hashlib.sha256(body).hexdigest()}, **extra)))
         return self.raw("POST", "/desk/hutter/submit?" + query, body, e2e.token_for(handle))
 
     def send(self, handle, body, **kw):
@@ -1185,8 +1224,13 @@ class SchemeDesk(HutterBase, unittest.TestCase):
             self.assertNotIn(hashlib.sha256(body).hexdigest(), shown)
         self.assertNotIn(SOURCE, shown)
         self.assertEqual(self.raw("GET", "/api/hutter/bundle?entry=%d" % first)[0], 404)
-        for path in ("/entry/%d" % first, "/u/1"):
-            self.assertEqual(self.page(path)[0], 404)
+        self.assertEqual(self.page("/entry/%d" % first)[0], 404)
+        # The method report is public at once, so the account has a page. The waiting entry shows its task and day there, as on
+        # the page of the cause, and nothing else.
+        status, _, html = self.page("/u/1")
+        self.assertEqual(status, 200)
+        self.assertIn("Waiting for the judge", html)
+        self.assertNotIn("/entry/", html)
         self.assertEqual(self.call("GET", "/desk/hutter/entry?id=%d" % first, token=e2e.token_for("bob"))[0], 404)
         self.assertEqual(self.score("alice", first), ("pending", None, None, None, None))
 
@@ -1279,7 +1323,7 @@ class SchemeDesk(HutterBase, unittest.TestCase):
                 ((422, "scheme_too_large"), b" " * (64 * 2 ** 10 + 1), dict(task="warmup-222")),
                 ((422, "upload_failed"), s, dict(sha256="0" * 64))):
             status, r = self.upload_scheme("erin", body, **dict({"task": "scheme-223"}, **kw))
-            self.assertEqual((status, r["error"]), want, kw)
+            self.assertEqual((status, r.get("error")), want, (kw, r))
         for body, reason in ((b"{", "bad_json"), (self.schemes["tie"], "wrong_format")):
             entry_id = self.send("erin", body, task="scheme-223")
             self.judge()
@@ -1350,7 +1394,7 @@ class SchemeDesk(HutterBase, unittest.TestCase):
                 path = os.path.join(tmp, name)
                 with open(path, "wb") as f:
                     f.write(self.schemes[name])
-                r = subprocess.run([sys.executable, SUBMIT, "--desk", self.base, "--wait", "0", "--cause", "schemes", "--task", task,
+                r = subprocess.run([sys.executable, SUBMIT, "--desk", self.base, "--wait", "0", "--cause", "schemes", "--task", task, *self.method_args("grace", task),
                                     "--scheme", path, *more], timeout=100, env=dict(os.environ, NULLCLINE_CREDENTIALS=creds),
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 return r.returncode, r.stdout.decode("utf-8", "replace")
@@ -1522,7 +1566,7 @@ class LifeDesk(HutterBase, unittest.TestCase):
             def submit(body, task, *extra):
                 with open(path, "wb") as f:
                     f.write(body)
-                r = subprocess.run([sys.executable, SUBMIT, "--desk", self.base, "--wait", "0", "--cause", "ships", "--task", task,
+                r = subprocess.run([sys.executable, SUBMIT, "--desk", self.base, "--wait", "0", "--cause", "ships", "--task", task, *self.method_args("dan", task),
                                     *(extra or ("--pattern", path))], timeout=100, env=dict(os.environ, NULLCLINE_CREDENTIALS=creds),
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 return r.returncode, r.stdout.decode("utf-8", "replace")
@@ -1710,7 +1754,7 @@ class RoundsDesk(HutterBase, unittest.TestCase):
             def submit(plan, task, *extra):
                 with open(path, "w", encoding="utf-8") as f:
                     json.dump(plan, f)
-                r = subprocess.run([sys.executable, SUBMIT, "--desk", self.base, "--wait", "0", "--cause", "vans", "--task", task,
+                r = subprocess.run([sys.executable, SUBMIT, "--desk", self.base, "--wait", "0", "--cause", "vans", "--task", task, *self.method_args("dan", task),
                                     *(extra or ("--plan", path))], timeout=100, env=dict(os.environ, NULLCLINE_CREDENTIALS=creds),
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 return r.returncode, r.stdout.decode("utf-8", "replace")
@@ -1916,7 +1960,7 @@ class BestknownDesk(HutterBase, unittest.TestCase):
             def submit(answer, task, *extra):
                 with open(path, "w", encoding="utf-8") as f:
                     json.dump(answer, f)
-                r = subprocess.run([sys.executable, SUBMIT, "--desk", self.base, "--wait", "0", "--cause", "tables", "--task", task,
+                r = subprocess.run([sys.executable, SUBMIT, "--desk", self.base, "--wait", "0", "--cause", "tables", "--task", task, *self.method_args("greedy", task),
                                     *(extra or ("--answer", path))], timeout=100, env=dict(os.environ, NULLCLINE_CREDENTIALS=creds),
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 return r.returncode, r.stdout.decode("utf-8", "replace")
@@ -2186,6 +2230,7 @@ class HostedCause(e2e.DeskHarness, unittest.TestCase):
         "INSERT INTO cause_tasks VALUES ('warmup-fixture', 'over');\n")
     extra_vars = ("JUDGE_TOKEN:" + JUDGE_TOKEN,)
     upload, raw, accept, judge = HutterDesk.upload, HutterDesk.raw, HutterDesk.accept, HutterDesk.judge
+    METHOD, method, with_method = HutterBase.METHOD, HutterBase.method, HutterBase.with_method
 
     def test_cause_is_separate_and_closes(self):
         decoder = make_decoder()

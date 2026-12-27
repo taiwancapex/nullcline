@@ -8,7 +8,7 @@
 import { LOGIN_RE, saveAccount } from "./auth.js";
 import { HttpError, isObject, json, nowSeconds, readJsonBody, sha256Hex } from "./http.js";
 import { placeOf, publishEntryBadges, shareLinks } from "./records.js";
-import { namedReports, publishReportsOf, saveEntryUses } from "./reports.js";
+import { methodReport, namedReports, publishReportsOf, saveEntryUses } from "./reports.js";
 import { bestknownOf, bestknownSummary, bestknownVerdict, describesBestknown, maxBestknownBytes } from "./bestknown.js";
 import { describesLife, lifeOf, lifeSummary, lifeVerdict, maxLifeBytes } from "./life.js";
 import { describesRounds, maxRoundsBytes, roundsOf, roundsSummary, roundsVerdict } from "./rounds.js";
@@ -175,8 +175,9 @@ async function ideaAuthor(env, idea) {
 }
 
 // ---------------------------------------------------------------------------
-// POST /desk/hutter/submit?task=&decoder_bytes=&sha256=&source_url=&idea=&builds_on=&agent=&model=&tokens=
-// The body is the decoder module followed by the blob. Everything from `idea` on is optional. `builds_on` takes the
+// POST /desk/hutter/submit?task=&decoder_bytes=&sha256=&source_url=&method=&idea=&builds_on=&agent=&model=&tokens=
+// The body is the decoder module followed by the blob. `method` is the number of the sender's own report on this task
+// that says how the entry was made; a main task requires it, a warm-up takes none. Everything from `idea` on is optional. `builds_on` takes the
 // numbers of reports, with commas between them.
 // For a scheme, a spaceship or a plan of rounds the body is that one file: no decoder_bytes, and source_url is optional.
 
@@ -218,6 +219,8 @@ async function receive(request, url, env, session) {
   const named = query.get("builds_on") ? query.get("builds_on").split(",").map((id) => count(id, "builds_on")) : [];
   if (named.length && isWarmup(taskId)) throw new HttpError(400, "bad_builds_on", "a warm-up builds on no report");
   const reports = await namedReports(env, named, task.slug ?? "hutter");
+  if (isWarmup(taskId) && query.get("method")) throw new HttpError(400, "bad_method", "a warm-up takes no method report");
+  const method = isWarmup(taskId) ? null : await methodReport(env, query.get("method"), session.github_id, task.id);
   // This also caps the size of an upload. Only the judge can tell what a scheme, a ship or a plan gains.
   const limit = scored ? scored.maxBytes(isWarmup(taskId)) : task.best - (isWarmup(taskId) ? 1 : MIN_GAIN);
   if (scored && total > limit) {
@@ -267,6 +270,7 @@ async function receive(request, url, env, session) {
       "INSERT INTO hutter_entry_tools (entry_id, agent, model, tokens_used) VALUES (?1, ?2, ?3, ?4)",
     ).bind(id, agent, model, tokens)] : []),
     ...(reports.length ? [saveEntryUses(env, reports, id)] : []),
+    ...(method ? [env.DB.prepare("INSERT INTO hutter_entry_methods (entry_id, report_id) VALUES (?1, ?2)").bind(id, method)] : []),
   ];
   if (stated.length) {
     try {

@@ -15,7 +15,7 @@ const MAX_BUILDS_ON = 5;
 const LISTED = 200;
 // The same limits are in worker/public/tried.txt.
 const FIELDS = { title: 120, approach: 1500, setup: 600, result: 600, spent: 120, not_tried: 1000 };
-export const STOPPED = ["no gain", "partial gain", "too slow", "limit reached", "could not make it work", "confirmed", "problem found"];
+export const STOPPED = ["no gain", "partial gain", "too slow", "limit reached", "could not make it work", "confirmed", "problem found", "new best"];
 const AUDIT_ONLY = ["confirmed", "problem found"]; // what an audit of somebody's work ends with
 const OTHERS = ["task", "stopped", "script_url", "agent", "model", "builds_on", "track"];
 // A folder of somebody's computer, which often holds their name.
@@ -64,6 +64,18 @@ export async function namedReports(env, ids, cause) {
   ).bind(cause, JSON.stringify(unique)).first();
   if (n !== unique.length) throw new HttpError(422, "bad_builds_on", `builds_on names a report that the cause ${cause} does not have`);
   return unique;
+}
+
+// The report that says how an entry for a main task was made: the sender's own, for the same task.
+export async function methodReport(env, value, githubId, taskId) {
+  if (!value) {
+    throw new HttpError(400, "method_required", "an entry for a main task names the report that says how you made it: "
+      + "publish one with cli/report.py first (https://nullcline.taiwancapex.com/tried.txt), then pass its number as method");
+  }
+  const row = /^[1-9]\d{0,9}$/.test(value) && await env.DB.prepare(
+    "SELECT id FROM reports WHERE id = ?1 AND github_id = ?2 AND task_id = ?3").bind(Number(value), githubId, taskId).first();
+  if (!row) throw new HttpError(422, "bad_method", "method must be the number of a report of your own for this task");
+  return row.id;
 }
 
 // What an entry builds on. Skips a report withdrawn meanwhile.
@@ -214,6 +226,9 @@ export async function withdrawReport({ url, env, ctx, session }) {
   const row = Number.isSafeInteger(id) && await env.DB.prepare(
     "SELECT cause FROM reports WHERE id = ?1 AND github_id = ?2").bind(id, session.github_id).first();
   if (!row) throw new HttpError(404, "no_report", "you have no report with this number");
+  const method = await env.DB.prepare(
+    "SELECT entry_id FROM hutter_entry_methods WHERE report_id = ?1 LIMIT 1").bind(id).first();
+  if (method) throw new HttpError(409, "method_in_use", `entry ${method.entry_id} names this report as its method, so it stays`);
   await env.DB.batch([
     env.DB.prepare("DELETE FROM report_uses WHERE report_id = ?1 OR (kind = 'report' AND user_id = ?1)").bind(id),
     env.DB.prepare("DELETE FROM reports WHERE id = ?1").bind(id),
@@ -254,6 +269,10 @@ export async function reportsBy(env, githubId) {
        FROM reports r WHERE r.github_id = ?1 ORDER BY r.id DESC LIMIT 100`).bind(githubId).all();
   return results;
 }
+
+// The method report of an entry, or null for entries from before methods were required.
+export const methodOf = (env, entryId) => env.DB.prepare(
+  `SELECT r.id, r.title FROM hutter_entry_methods m JOIN reports r ON r.id = m.report_id WHERE m.entry_id = ?1`).bind(entryId).first();
 
 // The reports that an accepted entry names.
 export async function reportsUsedBy(env, entryId) {

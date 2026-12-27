@@ -148,6 +148,7 @@ const OUTCOMES = {
   "limit reached": ["Ran out of time", "none"],
   "could not make it work": ["Did not get it to work", "dead"],
   "problem found": ["Problem found", "dead"],
+  "new best": ["New best", "part"],
 };
 const some = (n, one, many) => (n ? [`${bytes(n)} ${n === 1 ? one : many}`] : []);
 

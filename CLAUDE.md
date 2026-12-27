@@ -185,7 +185,8 @@ Keep machine paths and tokens out of these files. Pull requests never deploy.
 - Record pages and badges address accounts by `github_id`, never by handle, and never add simulation runs to
   compression records. `credit_bytes` is already multiplied by `copies`.
 - `/u/<github_id>` exists once the judge has decided an entry of the account for a main task, accepted or not, because the page of the cause lists it too. Entries for
-  warm-ups that were not accepted, accounts whose entries all still wait, and accounts that only signed in, must stay invisible. Its "Attempts" may count and date, never score or rank.
+  warm-ups that were not accepted, accounts whose entries all still wait (unless they published a report, as every entry for a main task needs a method report: then a waiting entry shows task and day only), and accounts that only signed in, must stay invisible. Its "Attempts" may count and date, never score or rank.
+- Every entry for a main task names, as `method`, a report of its sender for the same task (`hutter_entry_methods`, `methodReport` in `reports.js`); the Desk refuses it otherwise, and that report can no longer be withdrawn. Warm-ups take none.
 - Credit exists only for accepted entries. An idea's author gets a 25% share of an entry that names it
   (`hutter_idea_uses`); `hutter_entries.credit_bytes` is the whole credit, so boards must subtract the share.
   Audits, reports and attempts (`tried`) earn nothing, and no page may promise otherwise. A checked dead end with a `by_id` is paid once

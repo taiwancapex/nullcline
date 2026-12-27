@@ -205,6 +205,14 @@ CREATE TABLE IF NOT EXISTS report_uses (
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS idx_report_uses_user ON report_uses (kind, user_id);
 
+-- The report in which the sender of an entry for a main task says how they made it (`method` of
+-- /desk/hutter/submit). Required for every main task since 2026-12-27; older entries have no row.
+CREATE TABLE IF NOT EXISTS hutter_entry_methods (
+  entry_id  INTEGER PRIMARY KEY REFERENCES hutter_entries (id),
+  report_id INTEGER NOT NULL REFERENCES reports (id)
+);
+CREATE INDEX IF NOT EXISTS idx_hutter_entry_methods_report ON hutter_entry_methods (report_id);
+
 -- Who works on what right now (src/working.js), as their agents say. Values from fixed lists only, no text.
 -- A row is deleted when the run ends, or two hours after its last sign.
 CREATE TABLE IF NOT EXISTS working (

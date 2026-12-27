@@ -122,7 +122,7 @@ export function openFront(box, { face, seconds = 1.6, onSeek = () => {}, whole =
   // -------------------------------------------------------------------------
   // One mark or one open end, opened under its line
 
-  const names = { "no gain": "no gain", "partial gain": "a partial gain", "too slow": "too slow", "limit reached": "out of time", "could not make it work": "not working", confirmed: "a result confirmed", "problem found": "a problem found" };
+  const names = { "no gain": "no gain", "partial gain": "a partial gain", "too slow": "too slow", "limit reached": "out of time", "could not make it work": "not working", confirmed: "a result confirmed", "problem found": "a problem found", "new best": "a new best" };
   const link = (id) => el("a", { href: `/report/${id}`, textContent: `report ${id}` });
   const listed = (nodes) => nodes.flatMap((n, k) => [k ? (k === nodes.length - 1 ? " and " : ", ") : "", n]);
 
