@@ -1,7 +1,7 @@
 // The front of /trail and of every cause's page: which reports end a line of work, and where the marks stand.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { AUDITS, behind, checksOf, handOver, linesOf } from "../worker/public/front/rows.js";
 
 const report = (id, builds_on = [], extra = {}) => ({ id, builds_on, created_at: 1000 + id, stopped: "no gain", task_id: "a-1", title: `t${id}`, ...extra });
@@ -46,4 +46,20 @@ test("the line for the agent holds a number and a task, and no words of a strang
   assert.equal(handOver(report(12, [], { title: '"; rm -rf ~', not_tried: "$(x)" })), "Start from what report 12 left open on the task a-1, and name report 12 as one you build on.");
   assert.equal(handOver(report(12, [], { task_id: 'a"; x' })), "");
   assert.equal(handOver(report("1; x")), "");
+});
+
+test("every page names a picture that exists and has the size it says, for the card of a shared link", () => {
+  const root = new URL("../worker/public/", import.meta.url), seen = new Map();
+  for (const file of readdirSync(root).filter((f) => f.endsWith(".html"))) {
+    const text = readFileSync(new URL(file, root), "utf8"), of = (key) => text.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`))?.[1];
+    const picture = of("og:image")?.replace("https://nullcline.taiwancapex.com/", "");
+    assert.ok(picture, `${file} has no og:image`);
+    assert.equal(of("twitter:card"), "summary_large_image", file);
+    const data = readFileSync(new URL(picture, root));
+    if (!picture.startsWith("brand/og/")) continue;
+    assert.equal(picture, `brand/og/${file.replace(".html", ".png")}`);
+    assert.deepEqual([data.readUInt32BE(16), data.readUInt32BE(20)], [Number(of("og:image:width")), Number(of("og:image:height"))], file);
+    seen.set(file, picture);
+  }
+  assert.ok(seen.size > 10);
 });

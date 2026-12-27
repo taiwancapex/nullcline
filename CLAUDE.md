@@ -27,6 +27,7 @@ Read `README.md` first for what the API and the scoring do.
 | `worker/public/steps.js` | "Best over time" on a hosted cause's page: one line of steps per task, from `history` in its summary. Hutter's own chart is in `hutter/app.js` |
 | `worker/src/records.js`, `worker/public/records.css` | `/u/<github_id>`, `/entry/<id>` and the SVG badges, which are written to the public bucket |
 | `worker/src/card.js`, `worker/card_font.py` | `/entry/<id>.png`, the picture of a link to a record: a PNG drawn by hand, with letters from `card-font.bin`, which the script writes from the site's fonts |
+| `worker/og_cards.py`, `worker/public/brand/og/` | The picture of a shared link, one per page. Run it after a new page or a change of `og:title`, `og:description` or `card`; `tests/test_front.mjs` finds a missing one |
 | `worker/public/holder.js` | Who holds the record of a page's main task, and timeline entries for records that `notes.json` does not describe yet |
 | `causes/hutter/` | Cause #1. `verify.mjs` checks L1 submissions, `run-decoder.mjs` is its sandboxed child, `judge.mjs` works off the Desk's queue; spec in its README |
 | `causes/hutter/warmups.mjs`, `causes/hutter/starter/` | Target files of the warm-up tasks; a Rust decoder to start from |

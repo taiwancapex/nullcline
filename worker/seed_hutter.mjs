@@ -413,9 +413,9 @@ const page = (c, parts = PARTS[c.kind ?? "bundle"]) => `<!doctype html>
 <meta property="og:title" content="${escape(c.title)}">
 <meta property="og:description" content="${escape(c.summary)}">
 <meta property="og:url" content="${SITE}/${c.slug}">
-<meta property="og:image" content="${SITE}/brand/og.jpg">
+<meta property="og:image" content="${SITE}/brand/og/${c.slug}.png">
 <meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="675">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${breadcrumbs(c)}</script>
 <link rel="preload" href="/brand/fonts/inter-v21.woff2" as="font" type="font/woff2" crossorigin>
