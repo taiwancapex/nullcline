@@ -56,6 +56,7 @@ Read `README.md` first for what the API and the scoring do.
 | `tests/test_fmm_verify.mjs`, `tests/fmm_fixture.mjs` | That verifier; the fixture's catalogue schemes are MIT data with Perminov's notice |
 | `causes/life/`, `worker/public/life/engine.js` | Cause of the kind `life`: spaceships in the Game of Life, scored by living cells. The engine is shared by verifier, page and tests; `causes/fmm/run-verify.mjs` runs the verifier for the judge |
 | `worker/src/life.js` | Scoring and public results of spaceships, as `schemes.js` does for schemes |
+| `causes/fmm/gaps.mjs`, `cli/fmm_gaps.mjs` | Reads the catalogue's `docs/ranks.md`: where ZT trails Z or Q, and ranks that sums, products or deleted rows of listed formats already lower. Tested by `tests/test_fmm_gaps.mjs` |
 | `cli/fmm_flip.py` | A small flip-graph walk over ZT to start from, same file for the same seed. Tested by `FlipWalk` in `tests/test_hutter_desk.py` |
 | `cli/life_patch.mjs` | Cuts a box out of a spaceship, puts a changed piece back and verifies the whole ship. There are no separate tasks for parts: a smaller part already makes a smaller ship |
 | `cli/life_phase.mjs` | Runs one group of a spaceship earlier or later and lists the ships that gives. What it ruled out for the record ship is in `causes/life/notes.json` |
@@ -100,6 +101,7 @@ python tests/test_e2e.py                 # all of it, about 35 s; needs Node + w
 python tests/test_e2e.py Test3Desk       # the server tests alone
 node --test tests/test_hutter_verify.mjs # Hutter verifier, about 4 s
 node --test tests/test_fmm_verify.mjs    # FMM verifier, about 15 s
+node --test tests/test_fmm_gaps.mjs      # reader of the catalogue's rank table, under 1 s
 node --test tests/test_life_verify.mjs   # spaceships, about 15 s
 node --test tests/test_rounds_verify.mjs # service rounds, some seconds
 node --test tests/test_bestknown.mjs     # record tables, about 2 s

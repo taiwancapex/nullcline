@@ -1,0 +1,8 @@
+{
+  "id": "fmm-2x8x8-zt",
+  "n": [2, 8, 8],
+  "ring": "ZT",
+  "baseline_rank": 98,
+  "baseline_additions": null,
+  "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
+}

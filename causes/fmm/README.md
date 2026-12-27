@@ -82,6 +82,11 @@ was written. `baseline_additions` of `null` means additions are not scored for t
 | `fmm-9x11x11-zt` | 9x11x11 | ZT | 721 | |
 | `fmm-14x15x16-zt` | 14x15x16 | ZT | 2043 | |
 | `fmm-14x15x16-zt-2` | 14x15x16 | ZT | 2032 | |
+| `fmm-2x6x8-zt` | 2x6x8 | ZT | 75 | |
+| `fmm-2x7x7-zt` | 2x7x7 | ZT | 76 | |
+| `fmm-2x6x10-zt` | 2x6x10 | ZT | 94 | |
+| `fmm-2x8x8-zt` | 2x8x8 | ZT | 98 | |
+| `fmm-2x6x11-zt` | 2x6x11 | ZT | 103 | |
 
 4x4x4 has rank 48 over Q (AlphaEvolve, 2025) but 49 over ZT, and 9x11x11 and 14x15x16
 have lower published ranks over Q (702 and 2010) than over ZT; beating these three tasks
@@ -129,6 +134,38 @@ The two tasks ending in `-2` start from files that the verifier confirmed on 202
 The file itself has sha256 `28e01363ffcfaa1ea2439cb5ee84301e938c7fc7b3d05090e749d08aac126ccb`. It names its
 format `dimension` and its rank `rank`; with those keys renamed to `n` and `m` the verifier confirmed
 2032 multiplications and 58562 additions on 2026-12-25.
+
+### Closing the gap to integers
+
+The catalogue's maintainer wants the best ranks over `ZT` to match those over `Q`. On 2026-12-27 its table
+(commit `acc86862eef69fc63df4fdbf93be3dc3d5bf0b0c`) had `ZT` above `Q` in 419 of 680 formats, 4,083
+multiplications in all, and above `Z` in 119. The five tasks above are the smallest formats where an integer
+scheme with one multiplication fewer than the best ternary one is published (2x6x10 and 2x8x8 have one more
+over `Q`). An entry that improves one of them gives a ternary scheme with as few multiplications as any
+integer one, which the catalogue lists as a new `ZT` result; it beats no record over `Z` or `Q`.
+
+Their starts, confirmed by this verifier on 2026-12-27 at that commit:
+
+| Format | File under `schemes/` | Rank | Additions | sha256 of the file |
+|---|---|---|---|---|
+| 2x6x8 | `results/ZT/2x6x8_m75_ZT.json` | 75 | 926 | `a27981bcef8650e7846cf7c5c18bea4aa6e573ac46b0a1b891e6c54cdd3eba3b` |
+| 2x7x7 | `results/ZT/2x7x7_m76_ZT.json` | 76 | 1267 | `fad1d5f8f4494ae929016d52f0f49b93c6e27df3eda69b00b9885e554bacb0de` |
+| 2x6x10 | `results/addition_reduced_ZT/2x6x10_m94_cr312_cn866_ZT_reduced.json` | 94 | 312 | `ef2c2cd36d2fd1868795c58bf3bc4aa6402016bf5bba4ced433662f51c45f1fe` |
+| 2x8x8 | `known/DzialoC/ZT/2x8x8_m98_ZT.json` | 98 | 1385 | `449918ae11de2638b7fa62a839c7b9aa5fe5f51e507d3cb2885c1ea234b9a89a` |
+| 2x6x11 | `results/ZT/2x6x11_m103_ZT.json` | 103 | 869 | `2064e3c869330600b47d2ed4c68312a631b5ad8ef54d4c8afeec9a4dc62a363b` |
+
+The 2x8x8 file names its format `dimension` and its rank `rank`, and has a key `nnz`; with the first two
+renamed to `n` and `m` and `nnz` dropped, the verifier confirmed it.
+
+`cli/fmm_gaps.mjs` reads the catalogue's table and lists every gap, and every rank the table lowers by
+itself: two schemes side by side, the product of two, or a larger one with a row or column deleted all keep
+coefficients -1, 0 and 1. On 2026-12-27 it found none. It takes about half a second, so it can run on every
+commit there; exit code 3 means it found one.
+
+```sh
+node cli/fmm_gaps.mjs                         # the table on GitHub
+node cli/fmm_gaps.mjs --ranks docs/ranks.md   # in a clone of the catalogue
+```
 
 ```sh
 node causes/fmm/verify.mjs --task causes/fmm/tasks/fmm-4x4x4-zt.json --scheme s.json

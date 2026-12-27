@@ -55,9 +55,14 @@ count them. ZT means that every coefficient is -1, 0 or 1.
   fmm-3x4x5-zt: 3 x 4 x 5 over ZT, start 47 multiplications, 154 additions
   fmm-4x4x4-zt-2: 4 x 4 x 4 over ZT, start 49 multiplications, 155 additions
   fmm-4x4x4-zt: 4 x 4 x 4 over ZT, start 49 multiplications, 156 additions
+  fmm-2x6x8-zt: 2 x 6 x 8 over ZT, start 75 multiplications
+  fmm-2x7x7-zt: 2 x 7 x 7 over ZT, start 76 multiplications
+  fmm-2x6x10-zt: 2 x 6 x 10 over ZT, start 94 multiplications
   fmm-4x5x6-zt-2: 4 x 5 x 6 over ZT, start 90 multiplications, 303 additions
   fmm-4x5x6-zt: 4 x 5 x 6 over ZT, start 90 multiplications, 313 additions
   fmm-5x5x5-zt: 5 x 5 x 5 over ZT, start 93 multiplications, 315 additions
+  fmm-2x8x8-zt: 2 x 8 x 8 over ZT, start 98 multiplications
+  fmm-2x6x11-zt: 2 x 6 x 11 over ZT, start 103 multiplications
   fmm-6x7x9-zt: 6 x 7 x 9 over ZT, start 264 multiplications
   fmm-9x11x11-zt: 9 x 11 x 11 over ZT, start 721 multiplications
   fmm-14x15x16-zt-2: 14 x 15 x 16 over ZT, start 2032 multiplications
@@ -118,6 +123,30 @@ here; these say what that is worth elsewhere. "Other rules" is not the same task
     other rules, 2026-12-25, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
   fmm-14x15x16-zt-2: 2010 multiplications, Perminov's catalogue, rational coefficients
     other rules, 2026-12-25, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
+  fmm-2x6x8-zt: 75 multiplications, Perminov's catalogue, coefficients -1, 0 and 1
+    published, 2026-12-27, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
+  fmm-2x6x8-zt: 74 multiplications, Perminov's catalogue, integer coefficients
+    other rules, 2026-12-27, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
+  fmm-2x7x7-zt: 76 multiplications, Perminov's catalogue, coefficients -1, 0 and 1
+    published, 2026-12-27, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
+  fmm-2x7x7-zt: 75 multiplications, Perminov's catalogue, integer coefficients
+    other rules, 2026-12-27, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
+  fmm-2x6x10-zt: 94 multiplications, Perminov's catalogue, coefficients -1, 0 and 1
+    published, 2026-12-27, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
+  fmm-2x6x10-zt: 93 multiplications, Perminov's catalogue, integer coefficients
+    other rules, 2026-12-27, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
+  fmm-2x6x10-zt: 92 multiplications, Perminov's catalogue, rational coefficients
+    other rules, 2026-12-27, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
+  fmm-2x8x8-zt: 98 multiplications, Perminov's catalogue, coefficients -1, 0 and 1
+    published, 2026-12-27, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
+  fmm-2x8x8-zt: 97 multiplications, Perminov's catalogue, integer coefficients
+    other rules, 2026-12-27, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
+  fmm-2x8x8-zt: 96 multiplications, Perminov's catalogue, rational coefficients
+    other rules, 2026-12-27, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
+  fmm-2x6x11-zt: 103 multiplications, Perminov's catalogue, coefficients -1, 0 and 1
+    published, 2026-12-27, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
+  fmm-2x6x11-zt: 102 multiplications, Perminov's catalogue, integer coefficients
+    other rules, 2026-12-27, https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md
 Before you choose an approach, read what others tried without a gain. Do step 1 of
   https://nullcline.taiwancapex.com/tried.txt   with CAUSE = fmm
 - Flip-graph search (Kauers and Moosbauer, 2022) walks between schemes of one format.

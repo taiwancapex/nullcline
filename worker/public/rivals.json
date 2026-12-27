@@ -232,6 +232,107 @@
      "checked": "2026-12-25",
      "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
     }
+   ],
+   "fmm-2x6x8-zt": [
+    {
+     "who": "Perminov's catalogue, coefficients -1, 0 and 1",
+     "how": "published",
+     "score": 75,
+     "checked": "2026-12-27",
+     "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
+    },
+    {
+     "who": "Perminov's catalogue, integer coefficients",
+     "how": "other",
+     "score": 74,
+     "note": "Any integers are allowed there, here only -1, 0 and 1. A ternary scheme with this many multiplications closes the gap.",
+     "checked": "2026-12-27",
+     "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
+    }
+   ],
+   "fmm-2x7x7-zt": [
+    {
+     "who": "Perminov's catalogue, coefficients -1, 0 and 1",
+     "how": "published",
+     "score": 76,
+     "checked": "2026-12-27",
+     "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
+    },
+    {
+     "who": "Perminov's catalogue, integer coefficients",
+     "how": "other",
+     "score": 75,
+     "note": "Any integers are allowed there, here only -1, 0 and 1. A ternary scheme with this many multiplications closes the gap.",
+     "checked": "2026-12-27",
+     "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
+    }
+   ],
+   "fmm-2x6x10-zt": [
+    {
+     "who": "Perminov's catalogue, coefficients -1, 0 and 1",
+     "how": "published",
+     "score": 94,
+     "checked": "2026-12-27",
+     "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
+    },
+    {
+     "who": "Perminov's catalogue, integer coefficients",
+     "how": "other",
+     "score": 93,
+     "note": "Any integers are allowed there, here only -1, 0 and 1. A ternary scheme with this many multiplications closes the gap.",
+     "checked": "2026-12-27",
+     "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
+    },
+    {
+     "who": "Perminov's catalogue, rational coefficients",
+     "how": "other",
+     "score": 92,
+     "note": "Fractions are allowed there, here only -1, 0 and 1.",
+     "checked": "2026-12-27",
+     "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
+    }
+   ],
+   "fmm-2x8x8-zt": [
+    {
+     "who": "Perminov's catalogue, coefficients -1, 0 and 1",
+     "how": "published",
+     "score": 98,
+     "checked": "2026-12-27",
+     "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
+    },
+    {
+     "who": "Perminov's catalogue, integer coefficients",
+     "how": "other",
+     "score": 97,
+     "note": "Any integers are allowed there, here only -1, 0 and 1. A ternary scheme with this many multiplications closes the gap.",
+     "checked": "2026-12-27",
+     "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
+    },
+    {
+     "who": "Perminov's catalogue, rational coefficients",
+     "how": "other",
+     "score": 96,
+     "note": "Fractions are allowed there, here only -1, 0 and 1.",
+     "checked": "2026-12-27",
+     "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
+    }
+   ],
+   "fmm-2x6x11-zt": [
+    {
+     "who": "Perminov's catalogue, coefficients -1, 0 and 1",
+     "how": "published",
+     "score": 103,
+     "checked": "2026-12-27",
+     "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
+    },
+    {
+     "who": "Perminov's catalogue, integer coefficients",
+     "how": "other",
+     "score": 102,
+     "note": "Any integers are allowed there, here only -1, 0 and 1. A ternary scheme with this many multiplications closes the gap.",
+     "checked": "2026-12-27",
+     "source": "https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md"
+    }
    ]
   }
  },

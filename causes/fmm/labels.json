@@ -11,5 +11,10 @@
   "fmm-6x7x9-zt": ["record", "method"],
   "fmm-9x11x11-zt": ["limited", "method"],
   "fmm-14x15x16-zt": ["practice", "method"],
-  "fmm-14x15x16-zt-2": ["limited", "method"]
+  "fmm-14x15x16-zt-2": ["limited", "method"],
+  "fmm-2x6x8-zt": ["limited", "method"],
+  "fmm-2x7x7-zt": ["limited", "method"],
+  "fmm-2x6x10-zt": ["limited", "method"],
+  "fmm-2x8x8-zt": ["limited", "method"],
+  "fmm-2x6x11-zt": ["limited", "method"]
 }

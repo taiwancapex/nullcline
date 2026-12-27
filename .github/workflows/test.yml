@@ -55,7 +55,7 @@ jobs:
         os: [ubuntu-24.04, macos-15-intel, windows-latest] # arm64 macOS runners are often unavailable
         suite:
           - python tests/test_e2e.py
-          - node --test tests/test_hutter_verify.mjs tests/test_hutter_tracks.mjs tests/test_brief.mjs tests/test_front.mjs tests/test_replay.mjs tests/test_climate.mjs tests/test_dna.mjs tests/test_probe.mjs tests/test_quantize.mjs tests/test_fmm_verify.mjs tests/test_life_verify.mjs tests/test_rounds_verify.mjs tests/test_bestknown.mjs tests/test_dialectic_verify.mjs tests/test_fair_division.mjs tests/test_world.mjs tests/test_old_blue.mjs tests/test_fly_brain.mjs tests/test_candidates.mjs tests/test_nullcline_page.mjs tests/test_frontier.mjs
+          - node --test tests/test_hutter_verify.mjs tests/test_hutter_tracks.mjs tests/test_brief.mjs tests/test_front.mjs tests/test_replay.mjs tests/test_climate.mjs tests/test_dna.mjs tests/test_probe.mjs tests/test_quantize.mjs tests/test_fmm_verify.mjs tests/test_fmm_gaps.mjs tests/test_life_verify.mjs tests/test_rounds_verify.mjs tests/test_bestknown.mjs tests/test_dialectic_verify.mjs tests/test_fair_division.mjs tests/test_world.mjs tests/test_old_blue.mjs tests/test_fly_brain.mjs tests/test_candidates.mjs tests/test_nullcline_page.mjs tests/test_frontier.mjs
           # Every class of test_hutter_desk.py, in groups that take about equally long; its Seed class checks the list.
           - python tests/test_hutter_desk.py HutterDesk
           - python tests/test_hutter_desk.py SchemeDesk IdeaCredit ReportDesk WorkingDesk Overnight FlipWalk Standing
@@ -92,7 +92,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.13.0
-      - run: node --test tests/test_hutter_verify.mjs tests/test_climate.mjs tests/test_dna.mjs tests/test_probe.mjs tests/test_quantize.mjs tests/test_fmm_verify.mjs tests/test_life_verify.mjs tests/test_rounds_verify.mjs tests/test_bestknown.mjs tests/test_world.mjs tests/test_old_blue.mjs tests/test_fly_brain.mjs tests/test_candidates.mjs tests/test_nullcline_page.mjs tests/test_frontier.mjs
+      - run: node --test tests/test_hutter_verify.mjs tests/test_climate.mjs tests/test_dna.mjs tests/test_probe.mjs tests/test_quantize.mjs tests/test_fmm_verify.mjs tests/test_fmm_gaps.mjs tests/test_life_verify.mjs tests/test_rounds_verify.mjs tests/test_bestknown.mjs tests/test_world.mjs tests/test_old_blue.mjs tests/test_fly_brain.mjs tests/test_candidates.mjs tests/test_nullcline_page.mjs tests/test_frontier.mjs
       - run: |
           git clone --depth 1 https://github.com/taiwancapex/nullcline-hutter ../nullcline-hutter
           node ../nullcline-hutter/unpack.mjs ../weights.bin
