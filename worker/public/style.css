@@ -780,3 +780,4 @@ pre { overflow-x: auto; margin: 0 0 1rem; padding: 1rem; background: var(--sheet
 @media (pointer: coarse) {
   td a:not([class]), li h3 a:not([class]), p.last a:not([class]), .next a:not([class]), footer a:not([class]), .book .link { padding-block: .3rem; }
 }
+.join .track-now { margin: 0 0 .75rem; font-weight: 600; }

@@ -101,6 +101,10 @@ function trackPicker(slug, card) {
   const choices = { [FIRST]: ["First time here", "Set up, solve a warm-up if there is one, then go on to a main task. The full manual."], ...TRACKS };
   let advice = null; // [track, reason]
   let said = () => null; // the line of brief.js for a track, once the page has the numbers for it
+  // On a phone the choice stands below the screen, so the card says which track its line is for.
+  const now = el("p", { className: "track-now", hidden: true });
+  now.setAttribute("role", "status");
+  document.getElementById("agent").before(now);
   const explain = () => {
     if (!advice) return;
     const [best, reason] = advice, viewed = box.querySelector(":checked").value, other = viewed !== FIRST && viewed !== best && said(viewed);
@@ -114,6 +118,8 @@ function trackPicker(slug, card) {
       guide.textContent = `${id}.txt`;
       guide.href = `/${slug}/${id}.txt`;
     }
+    now.hidden = id === FIRST;
+    now.textContent = id === FIRST ? "" : `Track: ${TRACKS[id][0]}. The line below now points to ${id}.txt.`;
     explain();
   };
   box.append(...Object.entries(choices).map(([id, [name, text]]) => {
