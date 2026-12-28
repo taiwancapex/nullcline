@@ -1,0 +1,3 @@
+# The verifier requires a declared maximum. This is 64 MiB.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=--max-memory=67108864", "-C", "link-arg=-zstack-size=65536"]
