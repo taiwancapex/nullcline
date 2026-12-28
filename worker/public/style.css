@@ -774,3 +774,9 @@ pre { overflow-x: auto; margin: 0 0 1rem; padding: 1rem; background: var(--sheet
   header nav { gap: .6rem; font-size: .95rem; }
   .under-stats { gap: 0 .75rem; font-size: .9rem; }
 }
+/* Room for a finger: an unseen ring around a point of the step chart, and taller links in tables and lists.
+   Padding above and below an inline link moves no line. */
+.chart circle.hit { fill: transparent; stroke: none; }
+@media (pointer: coarse) {
+  td a:not([class]), li h3 a:not([class]), p.last a:not([class]), .next a:not([class]), footer a:not([class]), .book .link { padding-block: .3rem; }
+}

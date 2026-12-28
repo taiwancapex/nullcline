@@ -42,7 +42,8 @@ function figure(kind, task, own, width) {
   chart.append(svg("path", { class: "path", pathLength: 1, d: `${path}H${W - right}` }));
   for (const h of own) {
     const link = svg("a", { href: `/entry/${h.entry_id}`, "aria-label": `Entry ${h.entry_id} by @${h.handle}: ${say(of(h))}` });
-    link.append(svg("circle", { cx: x(h.judged_at), cy: y(of(h)), r: 6 }),
+    link.append(svg("circle", { class: "hit", cx: x(h.judged_at), cy: y(of(h)), r: 13 }),
+      svg("circle", { cx: x(h.judged_at), cy: y(of(h)), r: 6 }),
       svg("title", {}, `@${h.handle}, ${say(of(h))}, ${utc(h.judged_at)} UTC`));
     chart.append(link);
   }
