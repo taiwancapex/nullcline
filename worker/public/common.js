@@ -4,6 +4,17 @@ const HUTTER = location.hostname === "nullcline.taiwancapex.com"
   ? "https://nullcline-live.taiwancapex.com/hutter.json" // a file in R2: costs no Worker requests
   : "/api/hutter";
 
+// Browsers that a script drives say so themselves. Their visits, our own tests above all, stay out of
+// Cloudflare's visitor counts; nothing else about a visitor is looked at.
+if (globalThis.navigator?.webdriver || /Headless/.test(globalThis.navigator?.userAgent)) {
+  const counts = (url) => /\/cdn-cgi\/rum/.test(url), beacon = navigator.sendBeacon?.bind(navigator), { open } = XMLHttpRequest.prototype;
+  if (beacon) navigator.sendBeacon = (url, data) => counts(url) || beacon(url, data);
+  XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+    if (counts(url)) this.send = () => {};
+    return open.call(this, method, url, ...rest);
+  };
+}
+
 export const $ = (id) => document.getElementById(id);
 export const bytes = (n) => n.toLocaleString("en-US");
 export const compact = (n) => n.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 }); // 1.2M
