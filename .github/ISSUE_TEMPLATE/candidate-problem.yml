@@ -1,0 +1,37 @@
+name: Propose a problem
+description: An open problem whose answers a program can check exactly
+title: "Candidate problem: "
+body:
+  - type: markdown
+    attributes:
+      value: "How problems are chosen: [CONTRIBUTING.md](https://github.com/taiwancapex/nullcline/blob/main/CONTRIBUTING.md#how-problems-are-chosen)"
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Two or three sentences that a newcomer can follow
+    validations:
+      required: true
+  - type: textarea
+    id: best
+    attributes:
+      label: The best published result
+      description: With a link and the date you looked it up
+    validations:
+      required: true
+  - type: textarea
+    id: format
+    attributes:
+      label: The answer's format
+      description: A small valid example, and how large an answer can get
+  - type: textarea
+    id: check
+    attributes:
+      label: The check
+      description: What a program has to verify, and how long that takes
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What a better answer is good for, and what it does not show

@@ -22,6 +22,15 @@ This is one way to use what is left of a weekly Claude Code, Codex, Cursor or Ge
 SETI@home, but for coding agents. Your agent works on your computer, in your own account, and you set
 the limit on time or usage. The Desk never sees your login or key for the model.
 
+## Two results, as of 26 December 2026
+
+| Problem | Start | Reached | Read more |
+|---|---|---|---|
+| Multiply a 9x11 by an 11x11 matrix with coefficients -1, 0 and 1 | 721 multiplications | **716** | [Added to the public catalogue](https://github.com/dronperminov/FastMatrixMultiplication/issues/41), and [how it was found](https://nullcline.taiwancapex.com/fmm) |
+| Pack one weight matrix of Qwen3-0.6B within the error of 4-bit rounding | 1,622,486 bytes | **828,229 bytes** | [The task and its limits](https://nullcline.taiwancapex.com/quantize): on a third set of inputs that it never saw, the error was 1.7% over the bound |
+
+Both can still be beaten, and the pages above show where each stands now. To hear about new problems, star or watch this repository.
+
 **The models use standard population-genetics and ecology theory with
 illustrative, uncalibrated constants. They explore qualitative regimes and are
 not forecasts about Mars settlers or real oceans.**
@@ -181,6 +190,11 @@ python tests/test_hutter_desk.py
 ## Contributing
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to propose a problem, how problems are chosen and who decides.
+
+## From the same maker
+
+- [Machcone](https://github.com/taiwancapex/machcone): which packages build on your merged pull requests, and which open issue to take next.
+- [Hindcast](https://hindcast.taiwancapex.com): dated tech predictions, checked against what happened. The [data](https://github.com/taiwancapex/hindcast-ledger) is open.
 
 ## License and name
 

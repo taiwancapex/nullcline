@@ -77,6 +77,7 @@ def show(e):
             "NEW RECORD" if e["first_place"] else "ACCEPTED, and improved on since,", e["task_id"], e["gain"], e["overtook"]))
         print("Share your record: " + e["entry_url"])
         print("Next: another accepted entry needs %s." % e["next"])
+        print(nc.STAR)
     if e.get("profile_url"):
         print("\nYour public page: %s\nBadge for a GitHub README:\n%s" % (e["profile_url"], e["badge_markdown"]))
 

@@ -22,6 +22,7 @@ import urllib.request
 USER_AGENT = "nullcline-worker/0.1.0"
 BEAT_SECONDS = 300  # leases last 20 minutes
 VERIFICATION_URI = "https://github.com/login/device"
+STAR = "The code is at https://github.com/taiwancapex/nullcline. A star there helps others find open problems."
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -285,6 +286,8 @@ def main(argv=None):
         return 130
     finally:
         print("Finished: %d task(s) submitted." % done, flush=True)
+        if done:
+            print(STAR, flush=True)
     return 0
 
 
