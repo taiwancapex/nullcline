@@ -678,6 +678,7 @@ class HutterLimits(HutterBase, unittest.TestCase):
             return status, r.get("error") or r.get("status")
         self.assertEqual(verdict("hutter-l1/1"), (422, "bad_result"))
         self.assertEqual(verdict("bounded/1"), (200, "verified"))
+        self.assertIn("node causes/quantize/verify.mjs ", self.page("/entry/%d" % entry)[2])
         self.assertEqual(self.entry("alice", entry)["credit_bytes"], 1000 - len(self.decoder) - 200)
 
     def test_task_with_a_largest_difference_takes_its_own_verifier(self):
@@ -702,6 +703,7 @@ class HutterLimits(HutterBase, unittest.TestCase):
         self.assertEqual(verdict("hutter-l1/1"), (422, "bad_result"))
         self.assertEqual(verdict("bounded/1"), (422, "bad_result"))
         self.assertEqual(verdict("near/1"), (200, "verified"))
+        self.assertIn("node causes/probe/verify.mjs ", self.page("/entry/%d" % entry)[2])
         self.assertEqual(self.entry("alice", entry)["credit_bytes"], 1000 - len(self.decoder) - 200)
 
     def test_broken_entry_does_not_block_the_queue(self):
@@ -1981,6 +1983,98 @@ class BestknownDesk(HutterBase, unittest.TestCase):
                 code, out = submit(answer, task, *extra)
                 self.assertNotEqual(code, 0)
                 self.assertIn(text, out)
+
+
+class RegisterDesk(HutterBase, unittest.TestCase):
+    """The chain of accepted entries, and cli/register.mjs, which checks it from outside."""
+    def register(self):
+        status, r = self.call("GET", "/api/register")
+        self.assertEqual(status, 200, r)
+        return r
+
+    def check(self, *args):
+        r = subprocess.run(["node", os.path.join(e2e.ROOT, "cli", "register.mjs"), "--desk", self.base, *args],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=100)
+        return r.returncode, r.stdout.decode("utf-8", "replace")
+
+    def test_a_chain_copy_and_repeated_verdicts(self):
+        self.assertEqual(self.register(), {"head": None, "page_size": 500, "lines": []})
+        self.assertIn("No line yet", self.page("/register")[2])
+        self.assertEqual(self.check()[0], 0)
+        first = self.accept("alice", self.decoder, b"A" * 200)
+        self.accept("bob", self.decoder, b"B" * 180)  # rejected: wrong output
+        self.accept("bob", self.decoder, b"A" * 200, task="warmup-fixture")
+        self.judge()
+        register = self.register()
+        self.assertEqual([json.loads(x["line"])["entry_id"] for x in register["lines"]], [first])  # no warm-up, nothing refused
+
+        with tempfile.TemporaryDirectory() as tmp:
+            copy, task = os.path.join(tmp, "register.json"), os.path.join(tmp, "task.json")
+            with open(task, "w", encoding="utf-8") as f:
+                json.dump(TASK, f)
+            self.assertEqual(self.check("--keep", copy)[0], 0)
+            second = self.accept("carol", self.decoder, b"A" * 100)
+            self.judge()
+            register = self.register()
+            prev = "0" * 64
+            for n, (entry, github_id, size) in enumerate(((first, 1, 200), (second, 3, 100)), 1):
+                line = json.loads(register["lines"][n - 1]["line"])
+                self.assertEqual((line["n"], line["prev"], line["entry_id"], line["task_id"], line["decoder_bytes"]),
+                                 (n, prev, entry, "fixture-fill", len(self.decoder)))
+                self.assertEqual(line["github_id"], e2e.HANDLES.index("alice" if n == 1 else "carol") + 1)
+                self.assertEqual(line["bundle_sha256"], hashlib.sha256(self.decoder + b"A" * size).hexdigest())
+                self.assertEqual(line["task_sha256"], hashlib.sha256(TASKS[0][1].encode()).hexdigest())
+                prev = hashlib.sha256(register["lines"][n - 1]["line"].encode()).hexdigest()
+                self.assertEqual(register["lines"][n - 1]["hash"], prev)
+            self.assertEqual(register["head"], {"n": 2, "hash": prev})
+
+            code, out = self.check("--keep", copy)
+            self.assertEqual(code, 0, out)
+            self.assertIn("All 1 line(s) of your copy are unchanged, 1 new.", out)
+            code, out = self.check("--all", "--task", task)
+            self.assertEqual((code, out.count("the same result here")), (0, 2), out)
+
+            page = self.page("/entry/%d" % second)[2]
+            self.assertIn('<a href="/register">Line 2</a>, <code>%s</code>' % prev, page)
+            self.assertIn("@misc{nullcline-entry-%d," % second, page)
+            self.assertIn("carol (GitHub)", page)
+            status, _, page = self.page("/register")
+            self.assertEqual(status, 200)
+            self.assertIn(prev, page)
+            self.assertIn("--entry %d<" % second, page)
+
+            # Whoever rewrites the past can make a chain that fits, but not one that fits an older copy.
+            lines = [json.loads(x["line"]) for x in register["lines"]]
+            lines[0]["github_id"], sql, prev = 2, [], "0" * 64
+            for line in lines:
+                line["prev"] = prev
+                text = json.dumps(line, separators=(",", ":"))
+                prev = hashlib.sha256(text.encode()).hexdigest()
+                sql.append("UPDATE register SET line = '%s', hash = '%s' WHERE n = %d;" % (text, prev, line["n"]))
+            self.sql(sql[0])
+            code, out = self.check()
+            self.assertEqual(code, 1, out)
+            self.assertIn("line 2 does not follow", out)
+            self.sql(sql[1])
+            self.assertEqual(self.check()[0], 0)
+            code, out = self.check("--keep", copy)
+            self.assertEqual(code, 1, out)
+            self.assertIn("line 1 is not the one in your copy", out)
+            with open(copy, encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["lines"], register["lines"])  # the evidence is still there
+
+    def test_b_what_a_verdict_missed_is_added_later(self):
+        before = self.register()["head"]["n"]
+        self.sql("ALTER TABLE register RENAME TO away")
+        entry = self.accept("dan", self.decoder, b"A" * 20)
+        self.judge()
+        self.assertEqual(self.entry("dan", entry)["status"], "verified")  # the verdict does not depend on the register
+        self.sql("ALTER TABLE away RENAME TO register")
+        with urllib.request.urlopen(self.base + "/__scheduled?cron=" + urllib.parse.quote("*/10 * * * *"), timeout=60):
+            pass
+        self.assertEqual(self.register()["head"]["n"], before + 1)
+        for start in ("0", "2", "x"):
+            self.assertEqual(self.raw("GET", "/api/register?from=" + start)[0], 400)
 
 
 class Site(unittest.TestCase):

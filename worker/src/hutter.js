@@ -8,6 +8,7 @@
 import { LOGIN_RE, saveAccount } from "./auth.js";
 import { HttpError, isObject, json, nowSeconds, readJsonBody, sha256Hex } from "./http.js";
 import { placeOf, publishEntryBadges, shareLinks } from "./records.js";
+import { record } from "./register.js";
 import { methodReport, namedReports, publishReportsOf, saveEntryUses } from "./reports.js";
 import { bestknownOf, bestknownSummary, bestknownVerdict, describesBestknown, maxBestknownBytes } from "./bestknown.js";
 import { describesLife, lifeOf, lifeSummary, lifeVerdict, maxLifeBytes } from "./life.js";
@@ -503,7 +504,9 @@ export async function judgeVerdict({ request, env, ctx }) {
   ctx.waitUntil(publishReportsOf(env, id)); // apart, so that one that fails cannot cut off the other
   if (row.status === "verified") ctx.waitUntil(publishEntryBadges(env, id));
   else await env.BUNDLES.delete(objectKey(id));
-  return json({ entry_id: id, status: row.status, credit_bytes: row.credit_bytes });
+  // Before the reply, because the judge prints it: its public log then holds a copy of the newest hash outside the Desk.
+  const register = row.status === "verified" ? await record(env) : null;
+  return json({ entry_id: id, status: row.status, credit_bytes: row.credit_bytes, ...(register && { register }) });
 }
 
 // ---------------------------------------------------------------------------

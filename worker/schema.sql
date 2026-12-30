@@ -319,6 +319,14 @@ CREATE TABLE IF NOT EXISTS bestknown_results (
   sign        INTEGER NOT NULL
 );
 
+-- The register (src/register.js): accepted entries of main tasks as a chain of hashes. Rows are only ever added.
+CREATE TABLE IF NOT EXISTS register (
+  n        INTEGER PRIMARY KEY,
+  entry_id INTEGER NOT NULL UNIQUE REFERENCES hutter_entries (id),
+  line     TEXT NOT NULL,        -- the exact text that is hashed; holds the hash of line n - 1
+  hash     TEXT NOT NULL UNIQUE  -- sha256 of line
+);
+
 -- When the judge last asked for work, so the page can say if it has stopped.
 CREATE TABLE IF NOT EXISTS hutter_judge (
   id           INTEGER PRIMARY KEY CHECK (id = 1),

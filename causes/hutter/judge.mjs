@@ -9,6 +9,13 @@ import { verify as verifyNear } from "../probe/verify.mjs";
 import { verify as verifyBounded } from "../quantize/verify.mjs";
 import { Rejected, sha256, verify } from "./verify.mjs";
 
+// Runs the check that a task needs. Also used by cli/register.mjs, which repeats old verdicts.
+export function check(task, kind, bundle, decoderBytes, limits = {}) {
+  if (["scheme", "life", "rounds", "bestknown"].includes(kind)) return verifyApart(task, bundle, { ...limits, kind });
+  return (task.max_error !== undefined ? verifyBounded : task.max_difference !== undefined ? verifyNear : verify)(
+    task, bundle.subarray(0, decoderBytes), bundle.subarray(decoderBytes));
+}
+
 export async function judgeAll(desk, token, log = console.log, limits = {}) {
   const call = async (path, body) => {
     const res = await fetch(new URL(path, desk), {
@@ -31,10 +38,7 @@ export async function judgeAll(desk, token, log = console.log, limits = {}) {
     }
     let verdict;
     try {
-      const { result_json, state_hash } = ["scheme", "life", "rounds", "bestknown"].includes(entry.kind)
-        ? await verifyApart(entry.task, bundle, { ...limits, kind: entry.kind })
-        : await (entry.task.max_error !== undefined ? verifyBounded : entry.task.max_difference !== undefined ? verifyNear : verify)(
-          entry.task, bundle.subarray(0, entry.decoder_bytes), bundle.subarray(entry.decoder_bytes));
+      const { result_json, state_hash } = await check(entry.task, entry.kind, bundle, entry.decoder_bytes, limits);
       verdict = { verdict: "exact", result_json, state_hash };
     } catch (err) {
       if (!(err instanceof Rejected)) throw err; // our own fault, not the submitter's

@@ -58,7 +58,7 @@ jobs:
           - node --test tests/test_hutter_verify.mjs tests/test_hutter_tracks.mjs tests/test_brief.mjs tests/test_front.mjs tests/test_replay.mjs tests/test_climate.mjs tests/test_dna.mjs tests/test_probe.mjs tests/test_quantize.mjs tests/test_fmm_verify.mjs tests/test_fmm_gaps.mjs tests/test_life_verify.mjs tests/test_rounds_verify.mjs tests/test_bestknown.mjs tests/test_dialectic_verify.mjs tests/test_fair_division.mjs tests/test_world.mjs tests/test_old_blue.mjs tests/test_fly_brain.mjs tests/test_candidates.mjs tests/test_nullcline_page.mjs tests/test_frontier.mjs
           # Every class of test_hutter_desk.py, in groups that take about equally long; its Seed class checks the list.
           - python tests/test_hutter_desk.py HutterDesk
-          - python tests/test_hutter_desk.py SchemeDesk IdeaCredit ReportDesk WorkingDesk Overnight FlipWalk Standing
+          - python tests/test_hutter_desk.py SchemeDesk IdeaCredit ReportDesk WorkingDesk Overnight FlipWalk Standing RegisterDesk
           - python tests/test_hutter_desk.py HostedCause LifeDesk RoundsDesk BestknownDesk HutterLimits Generator Site Seed
           - python tests/test_world_desk.py
     runs-on: ${{ matrix.os }}

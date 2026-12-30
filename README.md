@@ -68,6 +68,16 @@ runs portable, so the engine also avoids libm functions, `random` and float
 The desk runs at <https://nullcline.taiwancapex.com>. The GPL-3.0 material for the Hutter
 cause is in [nullcline-hutter](https://github.com/taiwancapex/nullcline-hutter).
 
+## Check what was accepted
+
+```sh
+node cli/register.mjs --keep register.json  # the chain of all accepted entries, compared with the copy you kept
+node cli/register.mjs --entry 12            # downloads entry 12 and runs its check again on your computer
+```
+
+Every accepted entry for a main task is a line in the [register](https://nullcline.taiwancapex.com/register), and
+each line holds the hash of the one before it. A copy that you keep shows later whether an old line was changed or removed.
+
 ## Run the Desk locally
 
 Needs Node and wrangler 4.
@@ -133,6 +143,7 @@ checked for a match (403).
 | `POST /desk/world/design` | One design per account and epoch for the open world: `{parent, change, region}`, see `worker/public/world/join.txt`. A later one replaces it until the epoch closes |
 | `GET /desk/world/designs` | Your latest designs and what became of them |
 | `GET /api/world`, `/api/world/state`, `/api/world/log?from=` | The world for the page; its exact state; every random value, entered design and hash, 500 epochs at a time. Waiting designs show only as a number (cached 30 s) |
+| `GET /api/register?from=` | The register: every accepted entry of a main task as one line that holds the sha256 of the line before it, 500 lines at a time, from 1, 501 and so on (cached 30 s). `/register` is its page |
 | `GET /u/<github_id>`, `GET /entry/<id>` | Pages with an account's accepted work and with one accepted entry. `/u/<login>` redirects |
 | `/judge/hutter/*` | For the judge only, see `causes/hutter/README.md` |
 

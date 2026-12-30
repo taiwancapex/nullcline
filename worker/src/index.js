@@ -12,6 +12,7 @@ import {
 } from "./hutter.js";
 import { postFeedback } from "./feedback.js";
 import { entryPage, profilePage, publishTaskBadges, refreshRecentBadges, reportPage } from "./records.js";
+import { apiRegister, record, registerPage } from "./register.js";
 import { apiReports, postReport, refreshReports, withdrawReport } from "./reports.js";
 import { apiWorking, postWorking, refreshWorking, stopWorking } from "./working.js";
 import { advanceWorld, publishWorld, worldDesign, worldDesigns, worldLog, worldState, worldSummary } from "./world.js";
@@ -511,6 +512,8 @@ const ROUTES = {
   "/api/world": ["GET", "public", (c) => cached(c, worldSummary)],
   "/api/world/state": ["GET", "public", (c) => cached(c, worldState)],
   "/api/world/log": ["GET", "public", (c) => cached(c, worldLog, "from")],
+  "/api/register": ["GET", "public", (c) => cached(c, apiRegister, "from")],
+  "/register": ["GET", "public", (c) => cachedPage(c, registerPage)],
   "/api/phase-map": ["GET", "public", (c) => cached(c, apiPhaseMap, "scenario")],
 };
 
@@ -561,6 +564,7 @@ export default {
       return;
     }
     await wakeJudge(env);
+    await record(env); // what a verdict could not add
     await publishSnapshot(env); // the page calls a copy older than 25 minutes late
     await refreshReports(env);
     await refreshWorking(env);

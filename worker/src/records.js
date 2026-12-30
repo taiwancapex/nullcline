@@ -11,8 +11,9 @@ import { ROUNDS_MIN_GAIN } from "./rounds.js";
 import notes, { attempts, hosts } from "./notes.js";
 import { methodOf, reportWithLinks, reportsBy, reportsUsedBy } from "./reports.js";
 import { NOTE, inWords } from "../public/rate.js";
+import { citation, lineOfEntry } from "./register.js";
 
-const SITE = "https://nullcline.taiwancapex.com";
+export const SITE = "https://nullcline.taiwancapex.com";
 const LIVE = "https://nullcline-live.taiwancapex.com";
 const BADGE_RETRY_SECONDS = 2 * 3600;
 const ID_RE = /^[1-9]\d{0,15}$/;
@@ -24,9 +25,9 @@ export const shareLinks = (githubId) => ({
   badge_markdown: `[![Nullcline](${LIVE}/${badgeKey(githubId)})](${SITE}/u/${githubId})`,
 });
 const bytes = (n) => n.toLocaleString("en-US");
-const plural = (n, one, many = `${one}s`) => `${bytes(n)} ${n === 1 ? one : many}`;
-const day = (seconds) => new Date(seconds * 1000).toISOString().slice(0, 10);
-const escape = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const plural = (n, one, many = `${one}s`) => `${bytes(n)} ${n === 1 ? one : many}`;
+export const day = (seconds) => new Date(seconds * 1000).toISOString().slice(0, 10);
+export const escape = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // ---------------------------------------------------------------------------
 // Badge. Compression work, matrix schemes, spaceships, service rounds, answers past a record table and simulation runs are different things, so
@@ -182,7 +183,7 @@ const COPY = `for (const pre of document.querySelectorAll("pre[data-copy]")) {
 let copyHash;
 
 // `picture` is the text that describes the page's own preview picture, if it has one.
-async function page(title, description, path, body, { status = 200, picture, index = true } = {}) {
+export async function page(title, description, path, body, { status = 200, picture, index = true } = {}) {
   copyHash ??= btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(COPY)))));
   const html = `<!doctype html>
 <html lang="en">
@@ -738,7 +739,7 @@ export async function entryPage({ url, env }) {
     }), { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" } });
   }
   const parts = { scheme: schemeParts, life: lifeParts, rounds: roundsParts, bestknown: bestknownParts, bundle: bundleParts }[e.kind](env, e);
-  const [reports, method] = await Promise.all([reportsUsedBy(env, e.id), methodOf(env, e.id)]);
+  const [reports, method, line] = await Promise.all([reportsUsedBy(env, e.id), methodOf(env, e.id), lineOfEntry(env, e.id)]);
   const [before, after, unit] = e.step;
   const start = e.kind === "bundle" && before < e.baseline_bytes ? [["Start of the task", e.baseline_bytes]] : [];
   return page(`${e.what}: ${e.task_id}`, `${parts.about} by ${person(e)}, checked by Nullcline on ${day(e.judged_at)}. ${overtook(e)}.`, `/entry/${e.id}`,
@@ -763,6 +764,7 @@ ${table([
     e.kind !== "bundle" && e.license && row("License", escape(e.license)),
     row(`${parts.file} sha256`, `<code>${escape(e.bundle_sha256)}</code>`),
     row("Result sha256", `<code>${escape(e.state_hash)}</code>`),
+    line && row("Register", `<a href="/register">Line ${line.n}</a>, <code>${line.hash}</code>`),
   ])}
   </section>
   <section>
@@ -770,7 +772,11 @@ ${table([
     <p>In a clone of <a href="https://github.com/taiwancapex/nullcline">the repository</a>, with Node 22.13 or later${
   e.kind === "bundle" ? " and a Unix shell" : ""}. It must print the result sha256 above as <code>state_hash</code>.${parts.also ?? ""}</p>
     <pre><code>${parts.check}</code></pre>
-    <p class="soft">The hashes identify the file and the result, not a person. That this account sent the entry is stated only by this page: ${SITE}/entry/${e.id}</p>
+    <p class="soft">The hashes identify the file and the result, not a person. That this account sent the entry is stated by this page, ${SITE}/entry/${e.id}, and by the entry's line in <a href="/register">the register</a>, which anyone can copy now and compare later.</p>
+  </section>
+  <section>
+    <h2>Cite</h2>
+    <pre class="wrap" data-copy="Copy the BibTeX"><code>${escape(citation(e, isLogin(e.handle) ? `${e.handle} (GitHub)` : person(e), line))}</code></pre>
   </section>`, { picture: pictureText(e) });
 }
 
@@ -802,7 +808,7 @@ function bundleParts(env, e) {
     check: `curl -o entry.bundle ${download(e)}
 head -c ${e.decoder_bytes} entry.bundle &gt; decoder.wasm
 tail -c +${e.decoder_bytes + 1} entry.bundle &gt; blob.bin
-node causes/${bound === undefined ? "hutter" : "quantize"}/verify.mjs --task causes/*/tasks/${escape(e.task_id)}.json --decoder decoder.wasm --blob blob.bin`,
+node causes/${near !== undefined ? "probe" : bound !== undefined ? "quantize" : "hutter"}/verify.mjs --task causes/*/tasks/${escape(e.task_id)}.json --decoder decoder.wasm --blob blob.bin`,
   };
 }
 
