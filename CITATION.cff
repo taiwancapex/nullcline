@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use Nullcline's code, verifiers or data in your work, please cite it as below."
+title: "Nullcline: open problems with exact verifiers for volunteers and their coding agents"
+type: software
+authors:
+  - name: "Nullcline contributors"
+repository-code: "https://github.com/taiwancapex/nullcline"
+url: "https://nullcline.taiwancapex.com"
+license: MIT
