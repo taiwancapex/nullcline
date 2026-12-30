@@ -2081,7 +2081,7 @@ class RegisterDesk(HutterBase, unittest.TestCase):
         self.assertEqual(lines[-1]["github_id"], number)
         self.assertIn("@erin", self.page("/entry/%d" % entry)[2])
         r = subprocess.run(["node", os.path.join(e2e.WORKER, "forget_account.mjs"), str(number)], stdout=subprocess.PIPE, check=True)
-        self.sql(r.stdout.decode())
+        self.sql(" ".join(r.stdout.decode().split()))  # one line: on Windows, wrangler.cmd stops at a line end
         after = self.register()["lines"]
         self.assertEqual([(x["line"], x["hash"]) for x in after], [(x["line"], x["hash"]) for x in lines])
         self.assertEqual((after[-1]["key"], after[-1]["github_id"]), (None, None))
