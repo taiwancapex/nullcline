@@ -326,6 +326,12 @@ CREATE TABLE IF NOT EXISTS register (
   line     TEXT NOT NULL,        -- the exact text that is hashed; holds the hash of line n - 1
   hash     TEXT NOT NULL UNIQUE  -- sha256 of line
 );
+-- A line names its sender only as sha256(key || ':' || github_id). Deleting the key (forget_account.mjs)
+-- cuts the link to the person, and the chain stays whole.
+CREATE TABLE IF NOT EXISTS register_keys (
+  n   INTEGER PRIMARY KEY REFERENCES register (n),
+  key TEXT NOT NULL              -- 32 random bytes in hex
+);
 
 -- When the judge last asked for work, so the page can say if it has stopped.
 CREATE TABLE IF NOT EXISTS hutter_judge (

@@ -30,6 +30,15 @@ export function checkChain(lines) {
   });
 }
 
+// A line names its sender as sha256(key:number). Both are published next to it, unless the account was taken out.
+export function checkSenders(lines, rows) {
+  rows.forEach((row, i) => {
+    const { key, github_id: id } = lines[i];
+    if (key && sha256(`${key}:${id}`) !== row.sender) throw new Mismatch(`line ${row.n} was not written for GitHub account ${id}`);
+  });
+  return lines.filter((l) => !l.key).length;
+}
+
 // The kept copy has to be the beginning of the register, line for line.
 export function compare(kept, lines) {
   kept.forEach(({ line, hash }, i) => {
@@ -86,15 +95,17 @@ async function main() {
     entry: { type: "string" }, all: { type: "boolean" }, task: { type: "string" }, // --task FILE: a task that is not in causes/
   } });
   const lines = await download(v.desk);
-  const rows = checkChain(lines);
+  const rows = checkChain(lines), removed = checkSenders(lines, rows);
   console.log(rows.length ? `The chain is complete: ${rows.length} line(s), newest ${lines.at(-1).hash}` : "The register has no lines yet.");
+  if (removed) console.log(`${removed} line(s) no longer say who sent the entry, because the account was taken out.`);
   if (v.keep) {
     if (existsSync(v.keep)) {
       const kept = JSON.parse(readFileSync(v.keep, "utf8")).lines;
       compare(kept, lines);
       console.log(`All ${kept.length} line(s) of your copy are unchanged, ${lines.length - kept.length} new.`);
     }
-    writeFileSync(`${v.keep}.part`, `${JSON.stringify({ lines }, null, 1)}\n`);
+    // Without keys and account numbers, so that a copy names nobody who is taken out later.
+    writeFileSync(`${v.keep}.part`, `${JSON.stringify({ lines: lines.map(({ line, hash }) => ({ line, hash })) }, null, 1)}\n`);
     renameSync(`${v.keep}.part`, v.keep); // so that a run that is stopped cannot damage the copy
     console.log(`Your copy is in ${v.keep}.`);
   }

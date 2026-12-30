@@ -1,6 +1,9 @@
 // The register: one line for every accepted entry of a main task, in the order of the verdicts. Each line holds the
 // sha256 of the line before it, so a changed, removed or inserted line breaks every later hash. Lines are only ever added.
 //
+// A line that lasts must not hold a person for good. It names the sender as a hash with a random key; the key and the
+// account's number are served next to the line, and can be taken away without touching it (worker/forget_account.mjs).
+//
 // `line` is stored and served as the exact text that was hashed, so that nobody has to guess how to write it again.
 // cli/register.mjs checks all of this without trusting the Desk.
 
@@ -13,9 +16,9 @@ const LISTED = 100; // lines on the page
 const BATCH = 50; // lines per run, within D1's limits. The next run goes on
 
 // Keys in alphabetical order. A new key would need a new `v`; an existing line never changes.
-const lineOf = (e, n, prev, now) => JSON.stringify({
-  bundle_sha256: e.bundle_sha256, decoder_bytes: e.decoder_bytes, entry_id: e.id, github_id: e.github_id, judged_at: e.judged_at, n, prev,
-  recorded_at: now, result_sha256: e.state_hash, task_id: e.task_id, task_sha256: e.task_sha256, v: 1,
+const lineOf = (e, n, prev, now, sender) => JSON.stringify({
+  bundle_sha256: e.bundle_sha256, decoder_bytes: e.decoder_bytes, entry_id: e.id, judged_at: e.judged_at, n, prev,
+  recorded_at: now, result_sha256: e.state_hash, sender, task_id: e.task_id, task_sha256: e.task_sha256, v: 1,
 });
 
 const newest = (env) => env.DB.prepare("SELECT n, hash FROM register ORDER BY n DESC LIMIT 1");
@@ -36,9 +39,11 @@ export async function record(env) {
     let { n, hash } = last.results[0] ?? { n: 0, hash: START };
     const now = nowSeconds(), rows = [];
     for (const e of missing.results) {
-      const line = lineOf(e, ++n, hash, now);
+      const key = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      const line = lineOf(e, ++n, hash, now, await sha256Hex(`${key}:${e.github_id}`));
       hash = await sha256Hex(line);
-      rows.push(env.DB.prepare("INSERT INTO register (n, entry_id, line, hash) VALUES (?1, ?2, ?3, ?4)").bind(n, e.id, line, hash));
+      rows.push(env.DB.prepare("INSERT INTO register (n, entry_id, line, hash) VALUES (?1, ?2, ?3, ?4)").bind(n, e.id, line, hash),
+        env.DB.prepare("INSERT INTO register_keys (n, key) VALUES (?1, ?2)").bind(n, key));
     }
     // One transaction. If another run was faster, its `n` is taken, so nothing of this one stays.
     if (rows.length) await env.DB.batch(rows);
@@ -58,7 +63,10 @@ export async function apiRegister({ url, env }) {
   if (!/^[1-9]\d{0,8}$/.test(text) || (from - 1) % PAGE) throw new HttpError(400, "bad_from", "from must be 1, 501, 1001 and so on");
   const [head, lines] = await env.DB.batch([
     newest(env),
-    env.DB.prepare("SELECT line, hash FROM register WHERE n >= ?1 AND n < ?2 ORDER BY n").bind(from, from + PAGE),
+    env.DB.prepare(
+      `SELECT r.line, r.hash, k.key, CASE WHEN k.key IS NOT NULL THEN e.github_id END AS github_id
+         FROM register r JOIN hutter_entries e ON e.id = r.entry_id LEFT JOIN register_keys k ON k.n = r.n
+        WHERE r.n >= ?1 AND r.n < ?2 ORDER BY r.n`).bind(from, from + PAGE),
   ]);
   return { head: head.results[0] ?? null, page_size: PAGE, lines: lines.results };
 }
@@ -89,6 +97,7 @@ node cli/register.mjs --entry ${lines[0]?.entry_id ?? 1}</code></pre>
       <li>The hashes alone do not show when a line was written. A copy that somebody else kept does: whatever is in your copy has to be in the register for good.</li>
       <li>After it accepts an entry, the judge also prints the newest line in <a href="https://github.com/taiwancapex/nullcline/actions/workflows/judge.yml">its public log on GitHub</a>, a place where we can delete a log but not rewrite one. GitHub itself deletes old logs after a while.</li>
       <li>Entries accepted before the register began were added on its first day. Their lines have a <code>recorded_at</code> much later than <code>judged_at</code>.</li>
+      <li>A line names its sender as a hash of a random key and the account's GitHub number. We publish both next to the line. If somebody asks us to take their account out, we delete the key, and the chain stays whole.</li>
       <li>It lists what Nullcline accepted. It does not say that an entry is a world record.</li>
     </ul>
   </section>

@@ -188,12 +188,25 @@ npx wrangler@4 d1 execute nullcline --remote --file schema.sql
 To take somebody off the pages at once (they can check in again): `DELETE FROM working WHERE github_id = N`. The public copy
 follows within ten minutes.
 
-The register (`/register`) needs the new table `register` and changes no existing one: `schema.sql` before the deploy, or every
+The register (`/register`) needs the new tables `register` and `register_keys` and changes no existing one: `schema.sql` before the deploy, or every
 record page fails. Within ten minutes of the deploy the clock adds the entries accepted so far, 50 at a time. Then
 `node cli/register.mjs --keep register.json` has to say that the chain is complete. Keep that file outside Cloudflare, and run
 the same command after later deploys: it fails if an old line has changed. A rollback leaves the table unused, and the next
 deploy adds what was accepted meanwhile. Restoring an older copy of the database can drop lines that others have copied, so
 compare with the kept file before the clock runs again.
+
+**Take an account out** (promised on `/privacy`). The issue has to come from that account. Its number is `id` in
+`https://api.github.com/users/<login>`. From `worker/`:
+
+```sh
+node forget_account.mjs NUMBER > forget.sql
+npx wrangler@4 d1 execute nullcline --remote --file forget.sql
+npx wrangler@4 r2 object delete nullcline-public/badge/NUMBER.svg --remote
+```
+
+Then delete `forget.sql`, take the login and number out of `causes/*/notes.json`, `site.json` and `entries/` if they are there, run
+`node seed_hutter.mjs`, load `seed_hutter.sql` and deploy. Read the account's reports for personal details in the text. The public copies follow
+within some hours, one cause per hour. `node cli/register.mjs` still has to say that the chain is complete. Delete the issue last.
 
 Feedback from the pages needs the new table `feedback` and changes no existing one: `schema.sql`, then the deploy.
 Without the table the form says that the message could not be sent. To read what came in:

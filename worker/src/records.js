@@ -244,9 +244,9 @@ ${body}
 
 const notFound = (path, text) => page("Nothing here", text, path, `  <h1>Nothing here</h1>\n  <p>${escape(text)}</p>`, { status: 404 });
 
-// After a rename that somebody else took over, auth.js stores 'renamed:<id>'.
+// worker/forget_account.mjs stores 'removed:<n>'. After a rename that somebody else took over, auth.js stores 'renamed:<id>'.
 const isLogin = (handle) => !handle.includes(":");
-const person = (row) => (isLogin(row.handle) ? `@${row.handle}` : `GitHub user ${row.github_id}`);
+const person = (row) => (row.handle.startsWith("removed:") ? "a removed account" : isLogin(row.handle) ? `@${row.handle}` : `GitHub user ${row.github_id}`);
 const row = (label, html) => `      <tr><th scope="row">${label}</th><td>${html}</td></tr>`;
 const table = (rows) => `    <table>\n      <tbody>\n${rows.filter(Boolean).join("\n")}\n      </tbody>\n    </table>`;
 
@@ -503,7 +503,7 @@ ${tried.map((t) => `      <tr><td><a href="/${t.cause}#${t.kind === "Tried" ? "t
   return page(who, about, `/u/${account.github_id}`,
     `  <h1>${escape(who)}</h1>
   <p class="lead">${lead}</p>
-  <p class="soft">${github}permanent GitHub id ${account.github_id}</p>
+  <p class="soft">${account.handle.startsWith("removed:") ? "The owner of this account asked us to take it out." : `${github}permanent GitHub id ${account.github_id}`}</p>
 ${parts.join("\n")}`, { index: Boolean(checked || hosted.length) });
 }
 
@@ -704,7 +704,7 @@ ${items.filter(Boolean).map((text) => `      <li>${text}</li>`).join("\n")}
 
 // The name is written without an @, which on X would point at somebody else's account.
 async function share(env, e) {
-  const by = isLogin(e.handle) ? `GitHub user ${e.handle}` : `GitHub user ${e.github_id}`;
+  const by = isLogin(e.handle) ? `GitHub user ${e.handle}` : person(e);
   const title = `${e.what}: ${e.task_id}`;
   const text = `${title}, by ${by}. Checked by Nullcline, and anyone can run the check again.`;
   const link = `${SITE}/entry/${e.id}`;
@@ -753,7 +753,7 @@ ${changed(e)}${await nextSteps(env, e)}${await share(env, e)}
     <h2>Record</h2>
 ${table([
     row("Entry", e.id),
-    row("GitHub account", `${escape(person(e))}, permanent id ${e.github_id}`),
+    row("GitHub account", e.handle.startsWith("removed:") ? "Removed at its owner's request" : `${escape(person(e))}, permanent id ${e.github_id}`),
     row("Checked", `${day(e.judged_at)} (UTC)`),
     ...parts.rows,
     (e.agent || e.model) && row("Made with", `${escape([e.agent, e.model].filter(Boolean).join(", "))} (self-reported)`),
@@ -772,7 +772,7 @@ ${table([
     <p>In a clone of <a href="https://github.com/taiwancapex/nullcline">the repository</a>, with Node 22.13 or later${
   e.kind === "bundle" ? " and a Unix shell" : ""}. It must print the result sha256 above as <code>state_hash</code>.${parts.also ?? ""}</p>
     <pre><code>${parts.check}</code></pre>
-    <p class="soft">The hashes identify the file and the result, not a person. That this account sent the entry is stated by this page, ${SITE}/entry/${e.id}, and by the entry's line in <a href="/register">the register</a>, which anyone can copy now and compare later.</p>
+    <p class="soft">The hashes identify the file and the result, not a person. That this account sent the entry is stated by this page, ${SITE}/entry/${e.id}, and as a hash, by the entry's line in <a href="/register">the register</a>, which anyone can copy now and compare later.</p>
   </section>
   <section>
     <h2>Cite</h2>

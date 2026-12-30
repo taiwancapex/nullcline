@@ -195,7 +195,8 @@ Keep machine paths and tokens out of these files. Pull requests never deploy.
   (`dead_ends`, `payDeadEnds` in `hutter.js`): 5% of the next accepted entry of its cause, by somebody else and on a later day, split evenly;
   boards subtract that too. The project's and the host's own dead ends are never rows there. A paid dead end keeps its title: its id is a hash of it.
 - **Register.** Never update, delete or renumber a row of `register`, and never change what an existing `line` says: copies that others kept would stop matching. A new
-  key needs a new `v`. If an accepted entry turns out to be wrong, its line stays. A verdict must never fail because of the register: `record()` swallows its errors, and the 10-minute clock adds the rest.
+  key needs a new `v`. If an accepted entry turns out to be wrong, its line stays. A line holds no login and no `github_id`: a new key may not bring one in, and `key` in
+  `register_keys` is what `worker/forget_account.mjs` deletes. A new table with a `github_id` needs a line in that script (a test compares them). A verdict must never fail because of the register: `record()` swallows its errors, and the 10-minute clock adds the rest.
 - `agent`, `model` and `tokens_used` of an entry (`hutter_entry_tools`) are the submitter's words: label them self-reported,
   show them only for accepted entries, and never let them touch credit.
 - Whoever solves a warm-up has to see it: `warmups` in every cause's summary feeds the front page (at most 3 of 6 rows), `/u/` has

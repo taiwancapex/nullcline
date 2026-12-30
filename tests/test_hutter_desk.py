@@ -1986,6 +1986,10 @@ class BestknownDesk(HutterBase, unittest.TestCase):
 
 
 class RegisterDesk(HutterBase, unittest.TestCase):
+    FORGET = json.dumps(dict(TASK, id="fixture-forget"), sort_keys=True, separators=(",", ":"))
+    extra_sql = HutterBase.extra_sql + "INSERT INTO hutter_tasks VALUES ('fixture-forget', '%s', '%s', 1000, 2);\n" % (
+        FORGET, hashlib.sha256(FORGET.encode()).hexdigest())
+
     """The chain of accepted entries, and cli/register.mjs, which checks it from outside."""
     def register(self):
         status, r = self.call("GET", "/api/register")
@@ -2017,11 +2021,16 @@ class RegisterDesk(HutterBase, unittest.TestCase):
             self.judge()
             register = self.register()
             prev = "0" * 64
-            for n, (entry, github_id, size) in enumerate(((first, 1, 200), (second, 3, 100)), 1):
+            for n, (entry, size) in enumerate(((first, 200), (second, 100)), 1):
                 line = json.loads(register["lines"][n - 1]["line"])
                 self.assertEqual((line["n"], line["prev"], line["entry_id"], line["task_id"], line["decoder_bytes"]),
                                  (n, prev, entry, "fixture-fill", len(self.decoder)))
-                self.assertEqual(line["github_id"], e2e.HANDLES.index("alice" if n == 1 else "carol") + 1)
+                github_id = e2e.HANDLES.index("alice" if n == 1 else "carol") + 1
+                self.assertNotIn("github_id", line)
+                self.assertEqual(register["lines"][n - 1]["github_id"], github_id)
+                key = register["lines"][n - 1]["key"]
+                self.assertRegex(key, "^[0-9a-f]{64}$")
+                self.assertEqual(line["sender"], hashlib.sha256(("%s:%d" % (key, github_id)).encode()).hexdigest())
                 self.assertEqual(line["bundle_sha256"], hashlib.sha256(self.decoder + b"A" * size).hexdigest())
                 self.assertEqual(line["task_sha256"], hashlib.sha256(TASKS[0][1].encode()).hexdigest())
                 prev = hashlib.sha256(register["lines"][n - 1]["line"].encode()).hexdigest()
@@ -2045,7 +2054,7 @@ class RegisterDesk(HutterBase, unittest.TestCase):
 
             # Whoever rewrites the past can make a chain that fits, but not one that fits an older copy.
             lines = [json.loads(x["line"]) for x in register["lines"]]
-            lines[0]["github_id"], sql, prev = 2, [], "0" * 64
+            lines[0]["judged_at"], sql, prev = 1, [], "0" * 64
             for line in lines:
                 line["prev"] = prev
                 text = json.dumps(line, separators=(",", ":"))
@@ -2061,7 +2070,42 @@ class RegisterDesk(HutterBase, unittest.TestCase):
             self.assertEqual(code, 1, out)
             self.assertIn("line 1 is not the one in your copy", out)
             with open(copy, encoding="utf-8") as f:
-                self.assertEqual(json.load(f)["lines"], register["lines"])  # the evidence is still there
+                self.assertEqual(json.load(f)["lines"], [{k: x[k] for k in ("line", "hash")} for x in register["lines"]])  # the evidence is still there
+
+    def test_c_an_account_can_be_taken_out(self):
+        entry = self.accept("erin", self.decoder, b"A", task="fixture-forget", source="https://github.com/erin/secret")
+        self.accept("erin", self.decoder, b"A" * 9, task="warmup-fixture")
+        self.judge()
+        number = e2e.HANDLES.index("erin") + 1
+        lines = self.register()["lines"]
+        self.assertEqual(lines[-1]["github_id"], number)
+        self.assertIn("@erin", self.page("/entry/%d" % entry)[2])
+        r = subprocess.run(["node", os.path.join(e2e.WORKER, "forget_account.mjs"), str(number)], stdout=subprocess.PIPE, check=True)
+        self.sql(r.stdout.decode())
+        after = self.register()["lines"]
+        self.assertEqual([(x["line"], x["hash"]) for x in after], [(x["line"], x["hash"]) for x in lines])
+        self.assertEqual((after[-1]["key"], after[-1]["github_id"]), (None, None))
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 line(s) no longer say who sent", out)
+        status, _, page = self.page("/entry/%d" % entry)
+        self.assertEqual(status, 200)
+        self.assertIn("a removed account", page)
+        for text in (page, json.dumps(self.call("GET", "/api/hutter")[1]), json.dumps(self.call("GET", "/api/reports?cause=hutter")[1]), self.page("/register")[2]):
+            self.assertNotIn("erin", text)
+        self.assertEqual(self.page("/u/%d" % number)[0], 404)
+        self.assertEqual(self.call("GET", "/auth/me", token=e2e.token_for("erin"))[0], 401)
+
+    def test_d_the_script_knows_every_table_with_an_account(self):
+        with open(os.path.join(e2e.WORKER, "schema.sql"), encoding="utf-8") as f:
+            db = sqlite3.connect(":memory:")
+            self.addCleanup(db.close)
+            db.executescript(f.read())
+        with open(os.path.join(e2e.WORKER, "forget_account.mjs"), encoding="utf-8") as f:
+            script = f.read()
+        for (table,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall():
+            if any(c[1] in ("github_id", "discovered_by") for c in db.execute("PRAGMA table_info(%s)" % table)):
+                self.assertRegex(script, r"\b%s\b" % table)
 
     def test_b_what_a_verdict_missed_is_added_later(self):
         before = self.register()["head"]["n"]

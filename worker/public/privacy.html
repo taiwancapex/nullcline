@@ -48,7 +48,8 @@
 
   <section>
     <h2>What is public</h2>
-    <p>Work you send is listed with your GitHub login and the time. An entry that still waits shows its task, and one that was not accepted shows the reason. The public page of your account lists your entries for main tasks with the same outcome, also when none was accepted. Its file stays private unless it is accepted. An accepted entry for a main task also gets a line in <a href="/register">the register</a>, with your GitHub number, the task, the times and the hashes. Lines there are never changed or removed, so that anyone can compare them with an older copy. If an entry builds on an idea from our public issue list, the author of that issue is stored and named too, even without having signed in here. The same holds for whoever found a dead end that the project lists. A report on what you tried is public with your login as soon as you send it. You can delete it at any time with <code>cli/report.py --withdraw</code>.</p>
+    <p>Work you send is listed with your GitHub login and the time. An entry that still waits shows its task, and one that was not accepted shows the reason. The public page of your account lists your entries for main tasks with the same outcome, also when none was accepted. Its file stays private unless it is accepted. If an entry builds on an idea from our public issue list, the author of that issue is stored and named too, even without having signed in here. The same holds for whoever found a dead end that the project lists. A report on what you tried is public with your login as soon as you send it. You can delete it with <code>cli/report.py --withdraw</code>, unless an entry of yours names it as its method.</p>
+    <p>An accepted entry for a main task also gets a line in <a href="/register">the register</a>, with the task, the times and the hashes of the file and the result. We do not change or remove lines, because that is how anyone can check them against an older copy. The line does not hold your login or your GitHub number, only a hash made from that number and a random key. We publish the key and the number next to the line, and we can delete the key.</p>
     <p>While your agent works on a task, it can show that you are on it. It does that only if you agree. Everybody then sees your GitHub login and picture, the task, the kind of work, the step, the round, and when the run started and last gave a sign. We delete this when the run ends, or about two hours after the last sign. The copy that pages read follows within about ten minutes.</p>
     <p>In the open world a design becomes public when its epoch has been computed, and it then stays part of a history that anyone can replay and check.</p>
   </section>
@@ -69,6 +70,12 @@
     <p>Our pages have no ads, and our code sets no cookies. One script on them is not ours: <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>, which counts page views and measures how fast a page loads. It tells Cloudflare the address of the page, the page you came from, the loading times and the kind of browser. Cloudflare states that it sets no cookie, stores nothing in your browser and does not follow you from site to site.</p>
     <p>The pictures of GitHub accounts come straight from GitHub (<code>avatars.githubusercontent.com</code>), so GitHub sees the address of your computer when a page shows one. Your browser does not tell it which page that is.</p>
     <p>We do not write IP addresses to our database or logs. Cloudflare, which runs our servers, sees the address of every request, and we use it there to limit how many requests one address can send.</p>
+  </section>
+
+  <section>
+    <h2>If you want your GitHub account taken out</h2>
+    <p>Open a public issue in <a href="https://github.com/taiwancapex/nullcline/issues">our repository</a> from that account, so that we know it is yours. We then end your sign-ins, delete your login and the links you gave with your work, and put a stand-in in place of your GitHub number on your entries, results and reports. We also delete the keys to your lines in the register, and then the issue.</p>
+    <p>Your accepted files, your results, the text of your reports and the lines in the register stay, without your account. If you designed a species in the open world, your GitHub number stays in its history, because the hashes there depend on it, but your login goes. Copies that others made earlier, old versions of our public code and database backups of up to 30 days are not changed.</p>
   </section>
 
   <section>
