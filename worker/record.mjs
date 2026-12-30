@@ -102,6 +102,7 @@ export function recordSection(data) {
       ${Object.values(data.sources).map((s) => `<li><a href="${escape(s.url)}" rel="noopener">${escape(s.name)}</a></li>`).join("\n      ")}
     </ul>
     <p class="soft">The same rows as <a href="/hutter/record.json">JSON</a>.</p>
+    <p class="soft">To cite this table: Nullcline. “Hutter Prize records for enwik9.” Checked on ${day(data.as_of, "long")}. ${SITE}/hutter-prize-record</p>
   </section>
   `;
 }
