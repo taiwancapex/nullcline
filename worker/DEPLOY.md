@@ -189,7 +189,7 @@ To take somebody off the pages at once (they can check in again): `DELETE FROM w
 follows within ten minutes.
 
 The register (`/register`) needs the new tables `register` and `register_keys` and changes no existing one: `schema.sql` before the deploy, or every
-record page fails. Within ten minutes of the deploy the clock adds the entries accepted so far, 50 at a time. Then
+record page fails. Within ten minutes of the deploy the clock adds the entries accepted so far, 20 at a time. Then
 `node cli/register.mjs --keep register.json` has to say that the chain is complete. Keep that file outside Cloudflare, and run
 the same command after later deploys: it fails if an old line has changed. A rollback leaves the table unused, and the next
 deploy adds what was accepted meanwhile. Restoring an older copy of the database can drop lines that others have copied, so
@@ -205,8 +205,9 @@ npx wrangler@4 r2 object delete nullcline-public/badge/NUMBER.svg --remote
 ```
 
 Then delete `forget.sql`, take the login and number out of `causes/*/notes.json`, `site.json` and `entries/` if they are there, run
-`node seed_hutter.mjs`, load `seed_hutter.sql` and deploy. Read the account's reports for personal details in the text. The public copies follow
-within some hours, one cause per hour. `node cli/register.mjs` still has to say that the chain is complete. Delete the issue last.
+`node seed_hutter.mjs`, load `seed_hutter.sql` and deploy. Delete the issues titled "idea:" that the account opened: an entry that
+names one would bring the login back. Read the account's reports for personal details in the text. The public copies follow
+within some hours, one cause per hour, and the pictures of entries within a day. `node cli/register.mjs` still has to say that the chain is complete. Delete the issue last.
 
 Feedback from the pages needs the new table `feedback` and changes no existing one: `schema.sql`, then the deploy.
 Without the table the form says that the message could not be sent. To read what came in:

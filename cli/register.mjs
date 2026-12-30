@@ -85,7 +85,7 @@ async function repeat(desk, row, given) {
     throw new Mismatch(`entry ${row.entry_id}: the check refuses the file (${err.code})`);
   }
   if (result.state_hash !== row.result_sha256) {
-    throw new Mismatch(`entry ${row.entry_id}: the result here has the sha256 ${result.state_hash}, the register has ${row.result_sha256}`);
+    throw new Mismatch(`entry ${row.entry_id}: the result here has the sha256 ${result.state_hash}, the register has ${row.result_sha256}. A newer version of the check also changes it, because the result names the version`);
   }
 }
 

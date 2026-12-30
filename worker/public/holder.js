@@ -7,7 +7,7 @@ const steps = (task, history) => history.map((h, i) => {
   return { ...h, before: last?.total_bytes ?? task.baseline_bytes, from: last && last.handle !== h.handle ? last.handle : null, first: !last };
 });
 
-export const account = (handle) => (handle.includes(":") ? "a renamed account" // see person() in worker/src/records.js
+export const account = (handle) => (handle.startsWith("removed:") ? "a removed account" : handle.includes(":") ? "a renamed account" // see person() in worker/src/records.js
   : el("a", { href: `/u/@${handle}`, textContent: `@${handle}` }));
 
 export function showHolder(node, task, history) {

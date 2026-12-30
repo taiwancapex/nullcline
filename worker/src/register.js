@@ -13,7 +13,7 @@ import { SITE, day, escape, page, plural } from "./records.js";
 const START = "0".repeat(64); // `prev` of line 1
 const PAGE = 500; // lines per request
 const LISTED = 100; // lines on the page
-const BATCH = 50; // lines per run, within D1's limits. The next run goes on
+const BATCH = 20; // lines per run, within D1's limits. The next run goes on
 
 // Keys in alphabetical order. A new key would need a new `v`; an existing line never changes.
 const lineOf = (e, n, prev, now, sender) => JSON.stringify({
