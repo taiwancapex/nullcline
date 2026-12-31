@@ -195,6 +195,10 @@ the same command after later deploys: it fails if an old line has changed. A rol
 deploy adds what was accepted meanwhile. Restoring an older copy of the database can drop lines that others have copied, so
 compare with the kept file before the clock runs again.
 
+Time stamps of the register: now and then, and after entries that matter, run `node cli/register_stamp.mjs` in a clean clone.
+It sends one sha256 to DigiCert and Sectigo and writes their replies to `worker/public/register-stamps/`; commit them. The
+deploy serves them, nothing else reads them. `--check` verifies them all against the live register.
+
 **Take an account out** (promised on `/privacy`). The issue has to come from that account. Its number is `id` in
 `https://api.github.com/users/<login>`. From `worker/`:
 

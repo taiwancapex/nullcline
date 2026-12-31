@@ -82,6 +82,7 @@ cause is in [nullcline-hutter](https://github.com/taiwancapex/nullcline-hutter).
 ```sh
 node cli/register.mjs --keep register.json  # the chain of all accepted entries, compared with the copy you kept
 node cli/register.mjs --entry 12            # downloads entry 12 and runs its check again on your computer
+node cli/register_stamp.mjs --check         # time stamps of outside authorities on lines of the register (needs openssl)
 ```
 
 Every accepted entry for a main task is a line in the [register](https://nullcline.taiwancapex.com/register), and

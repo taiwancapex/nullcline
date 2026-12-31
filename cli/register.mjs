@@ -56,7 +56,7 @@ async function get(url) {
   }
 }
 
-async function download(desk) {
+export async function download(desk) {
   const lines = [];
   for (;;) {
     const part = await (await get(new URL(`/api/register?from=${lines.length + 1}`, desk))).json();

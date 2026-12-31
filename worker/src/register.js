@@ -96,6 +96,7 @@ node cli/register.mjs --entry ${lines[0]?.entry_id ?? 1}</code></pre>
     <ul>
       <li>The hashes alone do not show when a line was written. A copy that somebody else kept does: whatever is in your copy has to be in the register for good.</li>
       <li>After it accepts an entry, the judge also prints the newest line in <a href="https://github.com/taiwancapex/nullcline/actions/workflows/judge.yml">its public log on GitHub</a>, a place where we can delete a log but not rewrite one. GitHub itself deletes old logs after a while.</li>
+      <li>Time stamp authorities outside Nullcline can sign the newest line. Each reply that was kept is in <code>worker/public/register-stamps</code> of the repository, and <code>node cli/register_stamp.mjs --check</code> checks them with openssl: that line and every line before it existed at the time the reply names. Lines after the newest stamped one have no such proof yet.</li>
       <li>Entries accepted before the register began were added on its first day. Their lines have a <code>recorded_at</code> much later than <code>judged_at</code>.</li>
       <li>A line names its sender as a hash of a random key and the account's GitHub number. We publish both next to the line. If somebody asks us to take their account out, we delete the key, and the chain stays whole.</li>
       <li>It lists what Nullcline accepted. It does not say that an entry is a world record.</li>
