@@ -491,6 +491,11 @@ ${tried.map((t) => `      <tr><td><a href="/${t.cause}#${t.kind === "Tried" ? "t
     <p>Paste this into a GitHub README. The badge follows new results by itself.</p>
     <pre data-copy="Copy the badge"><code>${shareLinks(account.github_id).badge_markdown}</code></pre>
   </section>`);
+    const by = isLogin(account.handle) ? `GitHub user ${account.handle}` : person(account);
+    parts.push(`  <section class="no-print">
+    <h2>Share</h2>
+    <p class="share">${postLinks(`${by}: ${text}, checked by Nullcline.`, `${SITE}/u/${account.github_id}`)}</p>
+  </section>`);
   }
   const github = isLogin(account.handle)
     ? `<a href="https://github.com/${escape(account.handle)}" rel="nofollow noopener">github.com/${escape(account.handle)}</a>, ` : "";
@@ -702,19 +707,26 @@ ${items.filter(Boolean).map((text) => `      <li>${text}</li>`).join("\n")}
 `;
 }
 
+// Links that open the composer of another site: nothing is posted until the visitor posts it there.
+const postLinks = (text, link, title) => [
+  ["Post on X", "https://x.com/intent/post", { text, url: link }],
+  ["Share on LinkedIn", "https://www.linkedin.com/sharing/share-offsite/", { url: link }],
+  ["Post on Bluesky", "https://bsky.app/intent/compose", { text: `${text} ${link}` }],
+  ["Post on Threads", "https://www.threads.net/intent/post", { text: `${text} ${link}` }],
+  ...title ? [["Submit to Hacker News", "https://news.ycombinator.com/submitlink", { u: link, t: title }]] : [],
+].map(([name, base, values]) => `<a class="button quiet" href="${escape(`${base}?${new URLSearchParams(values)}`)}" rel="nofollow noopener">${name}</a>`).join("");
+
 // The name is written without an @, which on X would point at somebody else's account.
 async function share(env, e) {
   const by = isLogin(e.handle) ? `GitHub user ${e.handle}` : person(e);
   const title = `${e.what}: ${e.task_id}`;
   const text = `${title}, by ${by}. Checked by Nullcline, and anyone can run the check again.`;
   const link = `${SITE}/entry/${e.id}`;
-  const to = (base, values) => escape(`${base}?${new URLSearchParams(values)}`);
   const badge = badgeText((await achievements(env, [e.github_id]))[0]);
   return `  <section class="no-print">
     <h2>Share</h2>
     <p><a href="/entry/${e.id}.png"><img class="card-picture" src="/entry/${e.id}.png" alt="${escape(pictureText(e))}" width="${CARD.width}" height="${CARD.height}" loading="lazy"></a></p>
-    <p class="share"><a class="button quiet" href="${to("https://x.com/intent/post", { text, url: link })}" rel="nofollow noopener">Post on X</a><a class="button quiet" href="${
-    to("https://news.ycombinator.com/submitlink", { u: link, t: title })}" rel="nofollow noopener">Submit to Hacker News</a><a class="button quiet" href="/entry/${e.id}.png" download="nullcline-entry-${e.id}.png">Save the picture</a></p>
+    <p class="share">${postLinks(text, link, title)}<a class="button quiet" href="/entry/${e.id}.png" download="nullcline-entry-${e.id}.png">Save the picture</a></p>
     <pre class="wrap" data-copy="Copy the text and link"><code>${escape(text)} ${link}</code></pre>
 ${badge ? `    <p>The badge of ${escape(person(e))} for a GitHub README. It follows new results by itself.</p>
     <p>${badgeSvg(badge)}</p>

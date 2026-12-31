@@ -344,7 +344,9 @@ class HutterDesk(HutterBase, unittest.TestCase):
                      "%.2f%% fewer bytes in this step" % (saved / 10),
                      "First accepted entry of this task.", "First place now", "/badge/1.svg)]",
                      '<meta property="og:image" content="https://nullcline.taiwancapex.com/entry/%d.png">' % first,
-                     "https://x.com/intent/post?text=", "https://news.ycombinator.com/submitlink?u="):
+                     "https://x.com/intent/post?text=", "https://news.ycombinator.com/submitlink?u=",
+                     "https://www.linkedin.com/sharing/share-offsite/?url=", "https://bsky.app/intent/compose?text=",
+                     "https://www.threads.net/intent/post?text="):
             self.assertIn(text, html)
         self.check_picture(first, hidden)
         # The policy names the page's one script by its hash.
