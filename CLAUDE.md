@@ -31,6 +31,7 @@ Read `README.md` first for what the API and the scoring do.
 | `worker/public/holder.js` | Who holds the record of a page's main task, and timeline entries for records that `notes.json` does not describe yet |
 | `causes/hutter/` | Cause #1. `verify.mjs` checks L1 submissions, `run-decoder.mjs` is its sandboxed child, `judge.mjs` works off the Desk's queue; spec in its README |
 | `causes/hutter/warmups.mjs`, `causes/hutter/starter/` | Target files of the warm-up tasks; a Rust decoder to start from |
+| `cli/warmup.mjs`, `causes/hutter/starter-as/` | A warm-up by hand with Node only: npx fetches the AssemblyScript compiler. The starter stores the target unchanged and must never pass by itself |
 | `causes/climate/` | Hosted cause: pack NOAA's USHCN records. `baseline/` is also the frozen copy of the data; `rebuild.mjs` writes the target; checked by `tests/test_climate.mjs` |
 | `causes/quantize/` | Hosted cause: a bundle whose output, a Qwen3-0.6B matrix as bfloat16, only has to stay within `max_error` on two public moment files. Its `verify.mjs` checks every task with a `max_error`; `moments.py` says how `data/` was made |
 | `tests/test_quantize.mjs` | That verifier and its baselines |

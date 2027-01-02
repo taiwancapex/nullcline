@@ -53,6 +53,8 @@ WebAssembly decoder that produce it exactly; causes/hutter/README.md has the int
   dna-chr21-1: 10000000 bytes of output, sha256 0c3c55cd12156c298beb59de14f30d0854b854e97f59147f4fd91e8aa2f6b74a
     starting size 2362843 bytes, task file causes/dna/tasks/dna-chr21-1.json
 Start with a warm-up: it is small, and shows that your tools work.
+No compiler is needed for warmup-dna-16k: node cli/warmup.mjs warmup-dna-16k writes a starter
+in AssemblyScript to edit, which npx fetches (ask first), and checks the result.
 causes/dna/README.md describes the files and says how to write them.
 causes/dna/ holds whatever else the host provides. Do not run any script from it
 before your person has seen it and said yes.

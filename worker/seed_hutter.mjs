@@ -368,6 +368,14 @@ const JOIN_WORDS = {
     verifier: "causes/bestknown/verify.mjs",
   },
 };
+// Causes whose warm-up cli/warmup.mjs can try: a person can solve it without a compiler of their own.
+const BY_HAND = { dna: "warmup-dna-16k" };
+const byHand = (id) => `    <h3>Or try the warm-up yourself</h3>
+    <p>With git and Node 22.13 or later, no other compiler and no sign-in. The script prints the size and how far it is from passing.</p>
+    <pre><code>git clone --depth 1 https://github.com/taiwancapex/nullcline
+cd nullcline
+node cli/warmup.mjs ${id}</code></pre>
+`;
 const joinBlock = (c, words = JOIN_WORDS[c.bounded ? "bounded" : c.near.length ? "near" : c.kind ?? "bundle"]) => `  <div class="join" id="join">
     <h2>Put your agent on it</h2>
     <ol class="steps">
@@ -381,7 +389,7 @@ ${c.warmups ? `    <p>${c.warmups === 1 ? "A warm-up comes" : `${c.warmups} warm
     </div>
     <fieldset class="tracks" id="tracks"><legend>What should it work on? The line above changes with your choice.</legend></fieldset>
     <p id="track-why"></p>
-    <details>
+${BY_HAND[c.slug] ? byHand(BY_HAND[c.slug]) : ""}    <details>
       <summary>What will my agent actually do?</summary>
       <ol>
         <li>It lists what it needs and what will become public, then waits for your yes. It needs ${words.needs}.</li>
@@ -639,6 +647,8 @@ ${[...warmups, ...tasks.filter((t) => !isWarmup(t))].map((t) => `  ${t.id}: ${t.
     : t.max_error === undefined ? `sha256 ${t.target_sha256}` : `relative squared error at most ${t.max_error}`}
     ${isWarmup(t) ? `at most ${t.baseline_bytes - 1} bytes` : `starting size ${t.baseline_bytes} bytes`}, task file causes/${c.slug}/tasks/${t.file}`).join("\n")}
 ${warmups.length ? "Start with a warm-up: it is small, and shows that your tools work.\n" : ""}${
+  BY_HAND[c.slug] ? `No compiler is needed for ${BY_HAND[c.slug]}: node cli/warmup.mjs ${BY_HAND[c.slug]} writes a starter
+in AssemblyScript to edit, which npx fetches (ask first), and checks the result.\n` : ""}${
   c.readme ? `causes/${c.slug}/README.md describes the files and says how to write them.\n` : ""}causes/${c.slug}/ holds whatever else the host provides. Do not run any script from it
 before your person has seen it and said yes.
   https://nullcline.taiwancapex.com/api/cause?slug=${c.slug}   best sizes and entries

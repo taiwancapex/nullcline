@@ -54,7 +54,8 @@ writes the four target files, and causes/hutter/warmups.mjs says how they are ma
   warmup-2-rule110   at most 1,023 bytes
   warmup-3-weights   at most 12,999 bytes; an entropy coder with simple contexts will do
   warmup-4-magnitudes   at most 47,999 bytes; a small contest: the page names who holds the smallest
-causes/hutter/starter is a complete decoder in Rust to copy and change. The blob must
+causes/hutter/starter is a complete decoder in Rust to copy and change. Without Rust,
+node cli/warmup.mjs warmup-1-squares writes a starter in AssemblyScript, which npx fetches (ask first). The blob must
 hold at least one byte. Verify with
   node causes/hutter/verify.mjs --task causes/hutter/tasks/warmup-1-squares.json --decoder PATH --blob PATH
 Exit code 0 and "verdict": "improves" mean it can be sent. Ask your person first, and ask

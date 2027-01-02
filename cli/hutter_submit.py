@@ -72,6 +72,7 @@ def show(e):
         print("Credit: %d metres saved" % e["saved_metres"] if e["status"] == "verified" else "No credit")
     if e.get("warmup_place"):
         print("\nWARM-UP SOLVED: %s. Your solution stays private; your place is on your public page." % e["warmup_place"])
+        print("Next: node cli/warmup.mjs %s" % ("warmup-2-rule110" if e["task_id"] == "warmup-1-squares" else "warmup-1-squares"))
     if e.get("entry_url"):
         print("\n%s for %s on Nullcline: %s. %s." % (
             "NEW RECORD" if e["first_place"] else "ACCEPTED, and improved on since,", e["task_id"], e["gain"], e["overtook"]))
